@@ -3,9 +3,7 @@
 > **Chapter 10: Five Complete, Production-Hardened Java Projects**  
 > *True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer*
 
-[![Java 8+](https://img.shields.io/badge/Java-8%20to%2021+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](#)
-[![Focus](https://img.shields.io/badge/Focus-Production%20Systems%20%26%20Concurrency-darkblue?style=for-the-badge)](#)
-[![Level](https://img.shields.io/badge/Level-Senior%20to%20Staff-red?style=for-the-badge)](#)
+> **Runtime Target:** `Java 8 to 21+ LTS` &nbsp;|&nbsp; **Focus:** `Production Systems & Concurrency Implementations` &nbsp;|&nbsp; **Audience:** `Senior to Staff Engineer`
 
 > *"Interview projects are not about whether the code works. They are about revealing your judgment: error handling, edge cases, thread safety, memory efficiency, testability, and scalability thinking. Code that only handles the happy path signals junior thinking. Code with explicit failure modes, bounded memory, and observable behavior signals staff engineer thinking."*
 

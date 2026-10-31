@@ -3,9 +3,7 @@
 > **Chapter 5: Concurrency — Mastering Threads, Locks, and Async Systems**  
 > *True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer*
 
-[![Java 8+](https://img.shields.io/badge/Java-8%20to%2021+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](#)
-[![Focus](https://img.shields.io/badge/Focus-JMM%20%26%20Lock--Free%20Concurrency-darkred?style=for-the-badge)](#)
-[![Level](https://img.shields.io/badge/Level-Senior%20to%20Staff-red?style=for-the-badge)](#)
+> **Runtime Target:** `Java 8 to 21+ LTS` &nbsp;|&nbsp; **Focus:** `JMM, Lock-Free Concurrency & Thread Pools` &nbsp;|&nbsp; **Audience:** `Senior to Staff Engineer`
 
 > *"Concurrency bugs are the hardest to find and the most expensive to fix. They don't fail every time—they fail at 3 AM under peak load, in ways that look nothing like the root cause."*
 

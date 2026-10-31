@@ -3,10 +3,9 @@
 > **From Developer to Staff Engineer**  
 > *A definitive, first-principles, production-hardened engineering guide for senior Java engineers, JVM performance specialists, and distributed systems architects targeting top product-based and FinTech organizations.*
 
-[![Java](https://img.shields.io/badge/Java-8%20to%2021+%20LTS-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](#)
-[![Architecture](https://img.shields.io/badge/Architecture-FinTech%20%26%20Distributed-blue?style=for-the-badge)](#)
-[![Level](https://img.shields.io/badge/Target-Senior%20to%20Staff%20Engineer-red?style=for-the-badge)](#)
-[![License](https://img.shields.io/badge/Knowledge%20Base-Enterprise%20Grade-success?style=for-the-badge)](#)
+| Runtime Target | Architectural Focus | Target Level | Knowledge Standard |
+|:---:|:---:|:---:|:---:|
+| `Java 8 to 21+ LTS` | `FinTech & Distributed Systems` | `Senior to Staff Engineer` | `Enterprise Production Grade` |
 
 ---
 

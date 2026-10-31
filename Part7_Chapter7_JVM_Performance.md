@@ -3,9 +3,7 @@
 > **Chapter 7: GC Internals, JIT Compilation, and Profiling**  
 > *True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer*
 
-[![Java 8+](https://img.shields.io/badge/Java-8%20to%2021+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](#)
-[![Focus](https://img.shields.io/badge/Focus-GC%20Algorithms%20%26%20JIT%20Tuning-red?style=for-the-badge)](#)
-[![Level](https://img.shields.io/badge/Level-Senior%20to%20Staff-red?style=for-the-badge)](#)
+> **Runtime Target:** `Java 8 to 21+ LTS` &nbsp;|&nbsp; **Focus:** `Garbage Collection Tuning, JIT & Profiling` &nbsp;|&nbsp; **Audience:** `Senior to Staff Engineer`
 
 > *"You cannot tune what you don't understand. Knowing that G1 pauses were 200ms is only the starting point. Knowing why — allocation rate, humongous objects, region sizing — is where performance engineering begins."*
 

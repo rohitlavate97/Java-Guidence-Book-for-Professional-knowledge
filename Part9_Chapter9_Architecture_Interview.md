@@ -3,9 +3,7 @@
 > **Chapter 9: 100 Advanced Java Interview Questions With Depth Answers**  
 > *True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer*
 
-[![Java 8+](https://img.shields.io/badge/Java-8%20to%2021+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](#)
-[![Focus](https://img.shields.io/badge/Focus-Staff%20Interview%20Q%26A%20%28100%20Questions%29-gold?style=for-the-badge)](#)
-[![Level](https://img.shields.io/badge/Level-Senior%20to%20Staff-red?style=for-the-badge)](#)
+> **Runtime Target:** `Java 8 to 21+ LTS` &nbsp;|&nbsp; **Focus:** `100 Staff-Level Architecture Interview Questions` &nbsp;|&nbsp; **Audience:** `Senior to Staff Engineer`
 
 > *"Senior Java interviews test three things: depth of knowledge, clarity of thought, and real-world judgment. A wrong answer confidently given loses more points than an honest 'I'd investigate that further' paired with a correct framework."*
 

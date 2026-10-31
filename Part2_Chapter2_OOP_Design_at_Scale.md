@@ -3,9 +3,7 @@
 > **Chapter 2: OOP Principles, SOLID, and FinTech-Grade Design**  
 > *True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer*
 
-[![Java 8+](https://img.shields.io/badge/Java-8%20to%2021+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](#)
-[![Focus](https://img.shields.io/badge/Focus-OOP%20Architecture%20%26%20SOLID-green?style=for-the-badge)](#)
-[![Level](https://img.shields.io/badge/Level-Senior%20to%20Staff-red?style=for-the-badge)](#)
+> **Runtime Target:** `Java 8 to 21+ LTS` &nbsp;|&nbsp; **Focus:** `OOP Architecture & FinTech Domain Modeling` &nbsp;|&nbsp; **Audience:** `Senior to Staff Engineer`
 
 > *"Any developer can write a class. A Staff Engineer designs objects that survive production — concurrent, immutable, and failure-aware."*
 

@@ -3,9 +3,7 @@
 > **Chapter 3: Collections — From API to Nanoseconds**  
 > *True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer*
 
-[![Java 8+](https://img.shields.io/badge/Java-8%20to%2021+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](#)
-[![Focus](https://img.shields.io/badge/Focus-Collections%20%26%20Nanosecond%20Performance-blue?style=for-the-badge)](#)
-[![Level](https://img.shields.io/badge/Level-Senior%20to%20Staff-red?style=for-the-badge)](#)
+> **Runtime Target:** `Java 8 to 21+ LTS` &nbsp;|&nbsp; **Focus:** `Collections Internals & Nanosecond Performance` &nbsp;|&nbsp; **Audience:** `Senior to Staff Engineer`
 
 > *"Choosing the wrong collection in a fintech hot path is a performance incident waiting to happen. A Map.get() on a HashMap is not the same as on a TreeMap. A senior engineer knows this; a staff engineer can prove it with numbers."*
 

@@ -3,9 +3,7 @@
 > **Chapter 8: Data Structures & Algorithms for Product Companies**  
 > *True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer*
 
-[![Java 8+](https://img.shields.io/badge/Java-8%20to%2021+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](#)
-[![Focus](https://img.shields.io/badge/Focus-Algorithmic%20Patterns%20%26%20Complexity-darkgreen?style=for-the-badge)](#)
-[![Level](https://img.shields.io/badge/Level-Senior%20to%20Staff-red?style=for-the-badge)](#)
+> **Runtime Target:** `Java 8 to 21+ LTS` &nbsp;|&nbsp; **Focus:** `Pattern-First DSA & Complexity Engineering` &nbsp;|&nbsp; **Audience:** `Senior to Staff Engineer`
 
 > *"In a product company interview, the examiner doesn't want to see that you memorized solutions. They want to see that you recognize the pattern faster than other candidates and translate thinking to clean code under pressure."*
 
