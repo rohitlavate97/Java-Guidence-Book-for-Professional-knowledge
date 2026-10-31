@@ -479,15 +479,13 @@ class OptimisticPriceService {
 ```mermaid
 flowchart TD
     Task["Task Submitted
-executor.execute(task)"] --> CoreCheck{"Active Threads
-< corePoolSize?"}
+executor.execute(task)"] --> CoreCheck{"Active Threads below corePoolSize?"}
     CoreCheck -->|"Yes"| CreateCore["Spawn new Core Thread
 Execute task immediately"]
     CoreCheck -->|"No"| QueueCheck{"Is workQueue full?"}
     QueueCheck -->|"No (Capacity available)"| Enqueue["Enqueue into workQueue
 (BlockingQueue)"]
-    QueueCheck -->|"Yes (Queue saturated)"| MaxCheck{"Active Threads
-< maximumPoolSize?"}
+    QueueCheck -->|"Yes (Queue saturated)"| MaxCheck{"Active Threads below maximumPoolSize?"}
     MaxCheck -->|"Yes"| CreateNonCore["Spawn Non-Core Thread
 Execute task immediately"]
     MaxCheck -->|"No (Max threads reached)"| Reject["RejectedExecutionHandler

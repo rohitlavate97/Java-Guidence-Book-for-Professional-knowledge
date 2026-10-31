@@ -325,7 +325,7 @@ sequenceDiagram
 
     Client->>Engine: transfer(txId, from: 101, to: 202, $500)
     Engine->>Engine: Idempotency Check (processedIds)
-    Note over Engine: Lock Ordering to Prevent Deadlock:<br/>Lock smaller ID (101) first, then larger ID (202)
+    Note over Engine: Lock Ordering to Prevent Deadlock: -- Lock smaller ID (101) first, then larger ID (202)
     Engine->>FromAcc: acquireLock()
     Engine->>ToAcc: acquireLock()
     Engine->>FromAcc: debit($500)
@@ -449,7 +449,7 @@ flowchart LR
             n1["Node A"]
             n2["Node B"]
             Tail["Tail (Least Recently Used)"]
-            Head <--> n1 <--> n2 <--> Tail
+            Head --- n1 --- n2 --- Tail
         end
     end
     Map -.->|"Direct Pointer"| n1
@@ -656,9 +656,9 @@ LRU eviction accuracy:
 ```mermaid
 flowchart TD
     Req["Incoming Request: acquire(tokens)"] --> Time["Calculate now = System.nanoTime()"]
-    Time --> Refill["Refill: tokens += (now - lastRefill) * refillRate<br/>tokens = min(capacity, tokens)"]
-    Refill --> Check{"tokens >= requested?"}
-    Check -->|"Yes (Allowed)"| Deduct["tokens -= requested<br/>lastRefill = now"]
+    Time --> Refill["Refill: tokens += (now - lastRefill) * refillRate, bounded by capacity"]
+    Refill --> Check{"Are tokens sufficient for request?"}
+    Check -->|"Yes (Allowed)"| Deduct["tokens -= requested, lastRefill = now"]
     Deduct --> Allow["Return true (Forward Request)"]
     Check -->|"No (Exceeded)"| Reject["Return false (Reject / 429 Too Many Requests)"]
 

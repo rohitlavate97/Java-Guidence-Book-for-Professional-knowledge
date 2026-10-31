@@ -64,8 +64,7 @@ Create java.lang.Class in Metaspace"]
 Type safety, stack invariants"]
         P["Preparation
 Allocate static fields (defaults)"]
-        R["Resolution
-Symbolic -> direct addresses"]
+        R["Resolution: Symbolic to direct addresses"]
         V --> P --> R
     end
     subgraph Initialization["3. Initialization"]
@@ -328,9 +327,7 @@ Good choice for RedHat-based distributions (included in RHEL JDK)
 
 ```mermaid
 flowchart LR
-    Tier0["Tier 0: Interpreter
-(Quick start, no compile overhead)"] -->|"Invocation counter > threshold"| Tier13["Tier 1-3: C1 (Client Compiler)
-Lightweight optimization + profiling counters"]
+    Tier0["Tier 0: Interpreter (Quick start, no compile overhead)"] -->|"Invocation counter above threshold"| Tier13["Tier 1-3: C1 (Client Compiler) - Profiling counters"]
     Tier13 -->|"Hot method/loop counters fire"| Tier4["Tier 4: C2 (Server Compiler)
 Aggressive inlining, loop unroll, escape analysis"]
     Tier4 -.->|"Speculative deopt (uncommon branch taken)"| Tier0
@@ -546,9 +543,8 @@ jstat -gcutil <pid> 1000
 flowchart TD
     Alert["High Latency Spike Detected"] --> Step1["1. Inspect GC Logs
 (-Xlog:gc*:gc.log)"]
-    Step1 --> CheckGC{"Are GC pauses > SLA?"}
-    CheckGC -->|"Yes"| AllocRate["2. Measure Allocation Rate via JFR
-Are Eden allocations > 1GB/s?"]
+    Step1 --> CheckGC{"Are GC pauses above SLA?"}
+    CheckGC -->|"Yes"| AllocRate["2. Measure Allocation Rate via JFR - Eden allocations above 1GB/s?"]
     CheckGC -->|"No"| LockCheck["2. Thread Dump Analysis
 Check lock contention & I/O blocks"]
     AllocRate -->|"High Allocations"| Profiler["3. async-profiler -e alloc

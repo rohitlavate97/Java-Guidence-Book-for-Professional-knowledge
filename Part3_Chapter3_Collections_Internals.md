@@ -359,14 +359,14 @@ flowchart LR
         b3["[3] TreeNode Root"]
     end
     
-    subgraph CollisionList["LinkedList Chain (binCount < 8)"]
+    subgraph CollisionList["LinkedList Chain (binCount under 8)"]
         b1 --> n1["Node A
 (hash, key, val)"] --> n2["Node B
 (hash, key, val)"] --> n3["Node C
 (hash, key, val)"]
     end
     
-    subgraph Treeified["Red-Black Tree (binCount >= 8 & cap >= 64)"]
+    subgraph Treeified["Red-Black Tree (binCount 8 or more, cap at least 64)"]
         b3 --> tr["TreeNode Root (Black)"]
         tr --> tl["TreeNode Left (Red)"]
         tr --> tr2["TreeNode Right (Black)"]
@@ -1595,11 +1595,11 @@ d) O(n log n)
 **Q9.** Which is the best structure for implementing a priority-based task scheduler where the highest-priority task is always served next?
 
 a) `LinkedList` sorted by priority  
-b) `PriorityQueue<Task>`  
+b) ``PriorityQueue<Task>``  
 c) `TreeMap<Priority, Task>`  
 d) `ArrayList<Task>` with sorting on each get  
 
-**Answer: b) PriorityQueue<Task>** — `PriorityQueue` is a binary heap: `offer()` is O(log n), `poll()` (get highest priority) is O(log n). `TreeMap` works too but more overhead. `LinkedList` sorting is O(n log n) per sort.
+**Answer: b) `PriorityQueue<Task>`** — `PriorityQueue` is a binary heap: `offer()` is O(log n), `poll()` (get highest priority) is O(log n). `TreeMap` works too but more overhead. `LinkedList` sorting is O(n log n) per sort.
 
 ---
 
@@ -1707,7 +1707,7 @@ flowchart LR
 (Caffeine / CHM: sub-microsecond)"]
     L1 -.->|"Cache Miss"| L2["Layer 2: Distributed Cache Ring
 (Redis Cluster / Aerospike: ~1ms)"]
-    L2 -.->|"Cache Miss"| DB[(Database / Persistence)]
+    L2 -.->|"Cache Miss"| DB["Database / Persistent Storage"]
     
     L1 -->|"Async Mutations"| RingQueue["Write-Behind RingBuffer (Disruptor)"]
     RingQueue --> L2

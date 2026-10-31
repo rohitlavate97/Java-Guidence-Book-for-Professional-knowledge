@@ -31,11 +31,11 @@
 ```mermaid
 flowchart TD
     Interview["Staff-Level Technical Interview"]
-    Interview --> SecA["<b>Section A: JVM & Core Internals (Q1–Q20)</b><br/>Memory layout, ClassLoading, JMM, Object headers"]
-    Interview --> SecB["<b>Section B: OOP, SOLID & Patterns (Q21–Q30)</b><br/>Invariants, Immutability, Composition, LSP"]
-    Interview --> SecC["<b>Section C: Collections & Concurrency (Q31–Q40)</b><br/>Generics PECS, HashMaps, Locks, Latches"]
-    Interview --> SecD["<b>Section D: Java 8+ & Performance (Q41–Q60)</b><br/>invokedynamic, GC tuning, Records, Sealed classes"]
-    Interview --> SecE["<b>Section E: Architecture & System Design (Q61–Q100)</b><br/>Distributed Systems, Sagas, Resilience, Starters"]
+    Interview --> SecA["Section A: JVM & Core Internals (Q1-Q20) - Memory layout, ClassLoading, JMM, Object headers"]
+    Interview --> SecB["Section B: OOP, SOLID & Patterns (Q21-Q30) - Invariants, Immutability, Composition, LSP"]
+    Interview --> SecC["Section C: Collections & Concurrency (Q31-Q40) - Generics PECS, HashMaps, Locks, Latches"]
+    Interview --> SecD["Section D: Java 8+ & Performance (Q41-Q60) - invokedynamic, GC tuning, Records, Sealed classes"]
+    Interview --> SecE["Section E: Architecture & System Design (Q61-Q100) - Distributed Systems, Sagas, Resilience, Starters"]
 
     style Interview fill:#e1f5fe,stroke:#0288d1,stroke-width:2px;
     style SecA fill:#f3e5f5,stroke:#7b1fa2;

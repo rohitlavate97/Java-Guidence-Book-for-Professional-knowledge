@@ -202,11 +202,11 @@ class InstrumentedCache extends BaseCache {
 ```mermaid
 flowchart TD
     subgraph SOLID["SOLID Principles for Scalable Systems"]
-        S["<b>S</b>RP: Single Responsibility<br/>One reason to change; cohesive boundaries"]
-        O["<b>O</b>CP: Open / Closed<br/>Open for extension via polymorphism, closed for modification"]
-        L["<b>L</b>SP: Liskov Substitution<br/>Subtypes must honor base contracts without breaking callers"]
-        I["<b>I</b>SP: Interface Segregation<br/>Lean, client-specific interfaces over fat god-interfaces"]
-        D["<b>D</b>IP: Dependency Inversion<br/>High-level policy depends on abstractions, not concretions"]
+        S["SRP: Single Responsibility - One reason to change, cohesive boundaries"]
+        O["OCP: Open / Closed - Open for extension via polymorphism, closed for modification"]
+        L["LSP: Liskov Substitution - Subtypes must honor base contracts without breaking callers"]
+        I["ISP: Interface Segregation - Lean, client-specific interfaces over fat god-interfaces"]
+        D["DIP: Dependency Inversion - High-level policy depends on abstractions, not concretions"]
     end
     S --> O --> L --> I --> D
     style SOLID fill:#f1f8e9,stroke:#558b2f,stroke-width:2px;
@@ -498,7 +498,7 @@ classDiagram
     class StackInheritance["Bad: Inheritance (Stack extends Vector)"] {
         +push(e)
         +pop()
-        +insertElementAt(e, index) <<Breaks LIFO!>>
+        +insertElementAt(e, index)
     }
     
     class StackComposition["Good: Composition (InstrumentedSet)"] {

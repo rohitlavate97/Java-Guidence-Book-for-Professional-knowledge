@@ -655,7 +655,7 @@ class PaymentController {
 - Chooses between checked and unchecked intentionally
 - Designs exception hierarchies aligned with business domains
 - Wraps infrastructure exceptions (SQL, IO) at the repository boundary
-- Uses `Optional<T>` for expected "not found" cases
+- Uses ``Optional<T>`` for expected "not found" cases
 - Logs once at the boundary, not at every layer
 
 ### How Staff Engineers Think
@@ -739,9 +739,9 @@ d) `Error` can be recovered from; `Exception` cannot
 a) Return `null`  
 b) Throw `EntityNotFoundException` (checked)  
 c) Throw `EntityNotFoundException` (unchecked)  
-d) Return `Optional<T>`  
+d) Return ``Optional<T>``  
 
-**Answer: d) Optional<T>** — "Not found" is an expected condition, not an error. Returning `Optional<T>` forces callers to handle the empty case explicitly without exception overhead.
+**Answer: d) `Optional<T>`** — "Not found" is an expected condition, not an error. Returning ``Optional<T>`` forces callers to handle the empty case explicitly without exception overhead.
 
 ---
 
@@ -979,7 +979,7 @@ flowchart LR
     Route -->|"Success"| Output["payment.completed Topic"]
     Route -->|"Transient Failure"| RetryQueue["payment.retry Topic
 (Exponential Backoff Delay)"]
-    RetryQueue -.->|"Retry Attempts <= 3"| Processor
+    RetryQueue -.->|"Retry Attempts up to 3"| Processor
     Route -->|"Non-Retryable / Max Retries Exceeded"| DLQ["payment.dlq Topic
 (Dead Letter Queue + Alert)"]
     

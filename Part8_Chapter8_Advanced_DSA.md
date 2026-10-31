@@ -47,12 +47,12 @@
 flowchart TD
     Input["Input Characteristics & Constraints"] --> Eval{"Analyze Problem Invariants"}
     
-    Eval -->|"Sorted / Monotonic Array"| BS["Binary Search / Two Pointers<br/>(O(log n) or O(n))"]
-    Eval -->|"Contiguous Subarray / Substring"| SW["Sliding Window / Prefix Sum<br/>(O(n) linear scan)"]
-    Eval -->|"Top K / Extremes / Running Median"| Heap["PriorityQueue / Min-Max Heap<br/>(O(n log k))"]
-    Eval -->|"Exhaustive Search / All Permutations"| BT["Backtracking / DFS<br/>(Exponential / Branch & Bound)"]
-    Eval -->|"Optimal Substructure & Overlapping Subproblems"| DP["Dynamic Programming<br/>(Memoization / Tabulation)"]
-    Eval -->|"Shortest Path / Network Reachability"| Graph["BFS / Dijkstra / Topological Sort<br/>(O(V + E))"]
+    Eval -->|"Sorted / Monotonic Array"| BS["Binary Search / Two Pointers - O(log n) or O(n)"]
+    Eval -->|"Contiguous Subarray / Substring"| SW["Sliding Window / Prefix Sum - O(n) linear scan"]
+    Eval -->|"Top K / Extremes / Running Median"| Heap["PriorityQueue / Min-Max Heap - O(n log k)"]
+    Eval -->|"Exhaustive Search / All Permutations"| BT["Backtracking / DFS - Exponential / Branch and Bound"]
+    Eval -->|"Optimal Substructure & Overlapping Subproblems"| DP["Dynamic Programming - Memoization / Tabulation"]
+    Eval -->|"Shortest Path / Network Reachability"| Graph["BFS / Dijkstra / Topological Sort - O(V + E)"]
 
     style Input fill:#e1f5fe,stroke:#0288d1,stroke-width:2px;
     style BS fill:#e8f5e9,stroke:#2e7d32;
@@ -373,10 +373,10 @@ public ListNode mergeKLists(ListNode[] lists) {
 
 ```mermaid
 flowchart LR
-    Incoming["Next Element: nums[i]"] --> Comp{"Is nums[i] > nums[stack.peek()]?"}
-    Comp -->|"Yes"| Pop["Pop stack top!<br/>nums[i] is the Next Greater Element for popped index"]
+    Incoming["Next Element: nums-i"] --> Comp{"Is nums-i greater than stack top?"}
+    Comp -->|"Yes"| Pop["Pop stack top: nums-i is Next Greater Element for popped index"]
     Pop --> Comp
-    Comp -->|"No"| Push["Push current index i onto Stack<br/>Maintains strictly decreasing order"]
+    Comp -->|"No"| Push["Push current index i onto Stack: Maintains strictly decreasing order"]
 
     style Incoming fill:#e1f5fe,stroke:#0288d1,stroke-width:2px;
     style Pop fill:#ffebee,stroke:#c62828,stroke-width:2px;

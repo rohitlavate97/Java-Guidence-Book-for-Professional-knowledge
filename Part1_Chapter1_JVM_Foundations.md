@@ -641,7 +641,7 @@ Integer[] arr2 = new Integer[1_000_000];
 // Double[] → slow, GC pressure, 5x memory
 ```
 
-**Interview question:** *"Why is an ArrayList<Integer> slower than an int[] for numeric computation?"*
+**Interview question:** *"Why is an `ArrayList<Integer>` slower than an int[] for numeric computation?"*
 
 Answer involves:
 1. Boxing/unboxing overhead on every access
