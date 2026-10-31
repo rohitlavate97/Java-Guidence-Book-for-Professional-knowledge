@@ -1,16 +1,70 @@
-# PART 8 — Advanced DSA Mastery (Pattern-First Thinking)
+# Part 8: Advanced DSA Mastery (Pattern-First Thinking)
 
----
+> **Chapter 8: Data Structures & Algorithms for Product Companies**  
+> *True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer*
 
-# Chapter 8: Data Structures & Algorithms for Product Companies
+[![Java 8+](https://img.shields.io/badge/Java-8%20to%2021+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](#)
+[![Focus](https://img.shields.io/badge/Focus-Algorithmic%20Patterns%20%26%20Complexity-darkgreen?style=for-the-badge)](#)
+[![Level](https://img.shields.io/badge/Level-Senior%20to%20Staff-red?style=for-the-badge)](#)
 
 > *"In a product company interview, the examiner doesn't want to see that you memorized solutions. They want to see that you recognize the pattern faster than other candidates and translate thinking to clean code under pressure."*
 
 ---
 
+## Navigation
+[← Previous: Part 7 — JVM Performance & Profiling](Part7_Chapter7_JVM_Performance.md) | [📚 Master Index](README.md) | [Next: Part 9 — Architecture & Interview Mastery →](Part9_Chapter9_Architecture_Interview.md)
+
+---
+
+## Table of Contents
+- [8.1 Pattern Recognition Map](#81-pattern-recognition-map)
+- [8.2 Array Patterns](#82-array-patterns)
+  - [Two Pointers](#two-pointers)
+  - [Sliding Window](#sliding-window)
+  - [Prefix Sum](#prefix-sum)
+- [8.3 Binary Search Patterns](#83-binary-search-patterns)
+- [8.4 Linked List Patterns](#84-linked-list-patterns)
+- [8.5 Stack and Queue Patterns](#85-stack-and-queue-patterns)
+- [8.6 Tree Patterns](#86-tree-patterns)
+- [8.7 Graph Patterns](#87-graph-patterns)
+- [8.8 Heap Patterns](#88-heap-patterns)
+- [8.9 Dynamic Programming Patterns](#89-dynamic-programming-patterns)
+- [8.10 Backtracking Pattern](#810-backtracking-pattern)
+- [8.11 Interval Patterns](#811-interval-patterns)
+- [8.12 Interview Problem Complexity Cheatsheet](#812-interview-problem-complexity-cheatsheet)
+- [8.13 MCQ Questions](#813-mcq-questions)
+- [8.14 Additional Practice Problems by Pattern](#814-additional-practice-problems-by-pattern)
+  - [Practice: Sliding Window](#practice-sliding-window)
+  - [Practice: Binary Search](#practice-binary-search)
+  - [Practice: Graphs](#practice-graphs)
+  - [Practice: Trees](#practice-trees)
+  - [Practice: Dynamic Programming](#practice-dynamic-programming)
+- [Chapter Navigation](#chapter-navigation)
+
+---
+
 ## 8.1 Pattern Recognition Map
 
+```mermaid
+flowchart TD
+    Input["Input Characteristics & Constraints"] --> Eval{"Analyze Problem Invariants"}
+    
+    Eval -->|"Sorted / Monotonic Array"| BS["Binary Search / Two Pointers<br/>(O(log n) or O(n))"]
+    Eval -->|"Contiguous Subarray / Substring"| SW["Sliding Window / Prefix Sum<br/>(O(n) linear scan)"]
+    Eval -->|"Top K / Extremes / Running Median"| Heap["PriorityQueue / Min-Max Heap<br/>(O(n log k))"]
+    Eval -->|"Exhaustive Search / All Permutations"| BT["Backtracking / DFS<br/>(Exponential / Branch & Bound)"]
+    Eval -->|"Optimal Substructure & Overlapping Subproblems"| DP["Dynamic Programming<br/>(Memoization / Tabulation)"]
+    Eval -->|"Shortest Path / Network Reachability"| Graph["BFS / Dijkstra / Topological Sort<br/>(O(V + E))"]
+
+    style Input fill:#e1f5fe,stroke:#0288d1,stroke-width:2px;
+    style BS fill:#e8f5e9,stroke:#2e7d32;
+    style SW fill:#e0f2f1,stroke:#00695c;
+    style Heap fill:#fff8e1,stroke:#ffa000;
+    style DP fill:#f3e5f5,stroke:#7b1fa2;
+    style Graph fill:#fbe9e7,stroke:#d84315;
 ```
+
+```text
 Input shape → Pattern to consider:
 
 Array sorted / nearly sorted      → Binary Search, Two Pointers
@@ -151,6 +205,11 @@ public int subarraySum(int[] nums, int k) {
 ---
 
 ## 8.3 Binary Search Patterns
+
+> [!TIP]
+> **Preventing Arithmetic Overflow in Binary Search**  
+> Never calculate mid as `int mid = (low + high) / 2;` — for large arrays (`low + high > Integer.MAX_VALUE`), this overflows into negative numbers. Always write:  
+> `int mid = low + (high - low) / 2;` or `int mid = (low + high) >>> 1;`
 
 **Key insight**: Binary search applies not just on sorted arrays, but on any **monotonic predicate**.
 
@@ -313,6 +372,19 @@ public ListNode mergeKLists(ListNode[] lists) {
 ---
 
 ## 8.5 Stack and Queue Patterns
+
+```mermaid
+flowchart LR
+    Incoming["Next Element: nums[i]"] --> Comp{"Is nums[i] > nums[stack.peek()]?"}
+    Comp -->|"Yes"| Pop["Pop stack top!<br/>nums[i] is the Next Greater Element for popped index"]
+    Pop --> Comp
+    Comp -->|"No"| Push["Push current index i onto Stack<br/>Maintains strictly decreasing order"]
+
+    style Incoming fill:#e1f5fe,stroke:#0288d1,stroke-width:2px;
+    style Pop fill:#ffebee,stroke:#c62828,stroke-width:2px;
+    style Push fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
+```
+
 
 ```java
 // Pattern: Monotonic stack for "next greater element"
@@ -629,6 +701,10 @@ private int partition(int[] nums, int left, int right) {
 ---
 
 ## 8.9 Dynamic Programming Patterns
+
+> [!IMPORTANT]
+> **Space Optimization from O(N) to O(1)**  
+> If state `dp[i]` only depends on a constant number of preceding states (`dp[i-1]` and `dp[i-2]` as in Fibonacci, House Robber, or Climbing Stairs), eliminate the full array and maintain 2 rolling variables. This drops memory footprint from O(N) heap allocations to zero allocations on registers.
 
 ```java
 // Pattern 1: 0/1 Knapsack
@@ -984,35 +1060,35 @@ d) O(2ⁿ × W) time, O(W) space
 
 ## 8.14 Additional Practice Problems by Pattern
 
-### Sliding Window
+### Practice: Sliding Window
 1. Maximum sliding window (deque O(n))
 2. Longest subarray with at most K distinct characters
 3. Fruit into baskets
 4. Permutation in string
 5. Smallest subarray with sum ≥ S
 
-### Binary Search
+### Practice: Binary Search
 1. Split array largest sum
 2. Median of two sorted arrays (O(log min(m,n)))
 3. Find peak element
 4. Search 2D matrix
 5. Capacity to ship packages within D days
 
-### Graphs
+### Practice: Graphs
 1. Number of islands (classic)
 2. Word ladder (BFS on implicit graph)
 3. Clone graph
 4. Pacific Atlantic water flow
 5. Number of provinces
 
-### Trees
+### Practice: Trees
 1. Serialize and deserialize binary tree
 2. Binary tree maximum path sum
 3. Construct tree from preorder + inorder
 4. Right side view
 5. Flatten binary tree to linked list
 
-### DP
+### Practice: Dynamic Programming
 1. Longest increasing subsequence (O(n log n) with patience sort)
 2. Edit distance (Levenshtein)
 3. Regular expression matching
@@ -1021,6 +1097,12 @@ d) O(2ⁿ × W) time, O(W) space
 
 ---
 
-*End of Chapter 8 — Advanced DSA Mastery*
+## Chapter Navigation
+
+| [← Part 7: JVM Performance & Profiling](Part7_Chapter7_JVM_Performance.md) | [Master Index (README)](README.md) | [Part 9: Architecture & Interview Mastery →](Part9_Chapter9_Architecture_Interview.md) |
+|:---:|:---:|:---:|
+| 🔬 **GC Internals, JIT & Profiling** | 📚 **Curriculum Portal** | 🎯 **100 Staff-Level Interview Q&As** |
 
 ---
+
+*Part of: True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer*

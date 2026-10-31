@@ -1,10 +1,71 @@
-# PART 2 — Object-Oriented Design at Scale
+# Part 2: Object-Oriented Design at Scale
+
+> **Chapter 2: OOP Principles, SOLID, and FinTech-Grade Design**  
+> *True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer*
+
+[![Java 8+](https://img.shields.io/badge/Java-8%20to%2021+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](#)
+[![Focus](https://img.shields.io/badge/Focus-OOP%20Architecture%20%26%20SOLID-green?style=for-the-badge)](#)
+[![Level](https://img.shields.io/badge/Level-Senior%20to%20Staff-red?style=for-the-badge)](#)
+
+> *"Any developer can write a class. A Staff Engineer designs objects that survive production — concurrent, immutable, and failure-aware."*
 
 ---
 
-# Chapter 2: OOP Principles, SOLID, and FinTech-Grade Design
+## Navigation
+[← Previous: Part 1 — JVM Foundations](Part1_Chapter1_JVM_Foundations.md) | [📚 Master Index](README.md) | [Next: Part 3 — Collections Internals →](Part3_Chapter3_Collections_Internals.md)
 
-> *"Any developer can write a class. A Staff Engineer designs objects that survive production — concurrent, immutable, and failure-aware."*
+---
+
+## Table of Contents
+- [2.1 OOP Principles — Beyond the Textbook](#21-oop-principles--beyond-the-textbook)
+  - [Encapsulation — The Real Goal](#encapsulation--the-real-goal)
+  - [Polymorphism — Interface vs Implementation Polymorphism](#polymorphism--interface-vs-implementation-polymorphism)
+  - [Inheritance — When It Helps and When It Destroys](#inheritance--when-it-helps-and-when-it-destroys)
+- [2.2 SOLID Principles — Production Depth](#22-solid-principles--production-depth)
+  - [S — Single Responsibility Principle](#s--single-responsibility-principle)
+  - [O — Open/Closed Principle](#o--openclosed-principle)
+  - [L — Liskov Substitution Principle](#l--liskov-substitution-principle)
+  - [I — Interface Segregation Principle](#i--interface-segregation-principle)
+  - [D — Dependency Inversion Principle](#d--dependency-inversion-principle)
+- [2.3 Composition vs Inheritance — The Production Decision](#23-composition-vs-inheritance--the-production-decision)
+  - [The Problem with Inheritance](#the-problem-with-inheritance)
+  - [Composition Solves It](#composition-solves-it)
+  - [When Inheritance IS Appropriate](#when-inheritance-is-appropriate)
+- [2.4 Immutable Object Design](#24-immutable-object-design)
+  - [Rules for Immutable Classes (Josh Bloch's Criteria)](#rules-for-immutable-classes-josh-blochs-criteria)
+  - [Defensive Copying — When Classes Contain Mutable Fields](#defensive-copying--when-classes-contain-mutable-fields)
+  - [Immutability with Collections](#immutability-with-collections)
+- [2.5 Builder Pattern — When and Why](#25-builder-pattern--when-and-why)
+- [2.6 FinTech Transaction Modeling — Real Production Design](#26-fintech-transaction-modeling--real-production-design)
+  - [Domain Model](#domain-model)
+  - [Core Value Objects](#core-value-objects)
+  - [Thread-Safe Object Design](#thread-safe-object-design)
+- [2.7 DSA Integration — Custom Data Structures](#27-dsa-integration--custom-data-structures)
+  - [Implementing a Type-Safe Pair](#implementing-a-type-safe-pair)
+  - [LLD Design Problem: Order Management System](#lld-design-problem-order-management-system)
+- [2.8 Staff Engineer Perspective](#28-staff-engineer-perspective)
+  - [How Mid-Level Engineers Think](#how-mid-level-engineers-think)
+  - [How Senior Engineers Think](#how-senior-engineers-think)
+  - [How Staff Engineers Think](#how-staff-engineers-think)
+  - [Common Real-World Bugs](#common-real-world-bugs)
+- [2.9 MCQ Questions](#29-mcq-questions)
+- [2.10 Coding Exercises](#210-coding-exercises)
+  - [Exercise 1 — Apply SOLID to a Violation](#exercise-1--apply-solid-to-a-violation)
+  - [Exercise 2 — Immutable FinTech Domain Object](#exercise-2--immutable-fintech-domain-object)
+  - [Exercise 3 — State Machine Design](#exercise-3--state-machine-design)
+  - [Exercise 4 — Breaking LSP Detection](#exercise-4--breaking-lsp-detection)
+  - [Exercise 5 — Saga Pattern Implementation](#exercise-5--saga-pattern-implementation)
+- [2.11 Debugging Scenarios](#211-debugging-scenarios)
+  - [Debugging Scenario 1 — Silent Data Loss from Mutable Key](#debugging-scenario-1--silent-data-loss-from-mutable-key)
+  - [Debugging Scenario 2 — Builder Thread Safety](#debugging-scenario-2--builder-thread-safety)
+- [2.12 Architecture-Level Interview Question](#212-architecture-level-interview-question)
+  - [1. Core Value Objects (Immutable Foundation)](#1-core-value-objects-immutable-foundation)
+  - [2. Position Entity](#2-position-entity)
+  - [3. Concurrent Data Structure Choice](#3-concurrent-data-structure-choice)
+  - [4. P&L Calculation Design](#4-pl-calculation-design)
+  - [5. Market Data Feed Integration](#5-market-data-feed-integration)
+  - [6. Trade-offs Summary](#6-trade-offs-summary)
+- [Chapter Navigation](#chapter-navigation)
 
 ---
 
@@ -139,6 +200,25 @@ class InstrumentedCache extends BaseCache {
 ---
 
 ## 2.2 SOLID Principles — Production Depth
+
+```mermaid
+flowchart TD
+    subgraph SOLID["SOLID Principles for Scalable Systems"]
+        S["<b>S</b>RP: Single Responsibility<br/>One reason to change; cohesive boundaries"]
+        O["<b>O</b>CP: Open / Closed<br/>Open for extension via polymorphism, closed for modification"]
+        L["<b>L</b>SP: Liskov Substitution<br/>Subtypes must honor base contracts without breaking callers"]
+        I["<b>I</b>SP: Interface Segregation<br/>Lean, client-specific interfaces over fat god-interfaces"]
+        D["<b>D</b>IP: Dependency Inversion<br/>High-level policy depends on abstractions, not concretions"]
+    end
+    S --> O --> L --> I --> D
+    style SOLID fill:#f1f8e9,stroke:#558b2f,stroke-width:2px;
+    style S fill:#e8f5e9,stroke:#2e7d32;
+    style O fill:#e0f2f1,stroke:#00695c;
+    style L fill:#e0f7fa,stroke:#00838f;
+    style I fill:#e1f5fe,stroke:#0277bd;
+    style D fill:#ede7f6,stroke:#4527a0;
+```
+
 
 ### S — Single Responsibility Principle
 
@@ -408,9 +488,30 @@ class InMemoryPaymentRepository implements PaymentRepository { ... }  // for tes
 
 ## 2.3 Composition vs Inheritance — The Production Decision
 
-**Prefer composition over inheritance** is Rule #1 in *Effective Java*. Here's why, with real examples.
+> [!TIP]
+> **Core Architectural Heuristic: Effective Java Rule #1**  
+> **Prefer composition over inheritance.** Inheritance breaks encapsulation across version boundaries; composition creates explicit contracts that preserve loose coupling.
+
 
 ### The Problem with Inheritance
+
+```mermaid
+classDiagram
+    class StackInheritance["Bad: Inheritance (Stack extends Vector)"] {
+        +push(e)
+        +pop()
+        +insertElementAt(e, index) <<Breaks LIFO!>>
+    }
+    
+    class StackComposition["Good: Composition (InstrumentedSet)"] {
+        -Set targetSet
+        +add(e)
+        +addAll(c)
+    }
+    class TargetSet["Set Interface"]
+    StackComposition --> TargetSet : forwards calls to
+```
+
 
 ```java
 // Inheritance creates tight coupling to implementation details:
@@ -523,6 +624,14 @@ class SalesReport extends ReportGenerator {
 Immutability is the single most effective technique for writing thread-safe code.
 
 ### Rules for Immutable Classes (Josh Bloch's Criteria)
+
+> [!IMPORTANT]
+> **Josh Bloch's Inviolable Criteria for Immutability**  
+> 1. Don't provide any methods that modify the object's state (mutators).
+> 2. Ensure that the class cannot be extended (`final` class).
+> 3. Make all fields `final`.
+> 4. Make all fields `private`.
+> 5. Ensure exclusive access to any mutable components (defensive copies on entry and exit).
 
 ```java
 public final class Money {                    // Rule 1: final class (no subclassing)
@@ -791,7 +900,7 @@ Let's design a production-quality domain model for a payment processing system.
 
 ### Domain Model
 
-```
+```text
 +------------+     has-many    +-------------+
 |  Customer  |─────────────────│   Account   │
 +------------+                 +-------------+
@@ -902,6 +1011,20 @@ public enum TransactionStatus {
     public abstract boolean canTransitionTo(TransactionStatus next);
 }
 ```
+
+```mermaid
+stateDiagram-v2
+    [*] --> PENDING : Transaction Created
+    PENDING --> AUTHORIZED : Reserve Funds OK
+    PENDING --> REJECTED : Insufficient Funds / Limits Exceeded
+    AUTHORIZED --> SETTLED : Capture Payment
+    AUTHORIZED --> CANCELLED : Release / Expire Authorization
+    SETTLED --> REFUNDED : Post-Settlement Dispute
+    REJECTED --> [*]
+    CANCELLED --> [*]
+    REFUNDED --> [*]
+```
+
 
 ### Thread-Safe Object Design
 
@@ -1601,6 +1724,10 @@ public class SagaLog {
 
 ### Debugging Scenario 1 — Silent Data Loss from Mutable Key
 
+> [!CAUTION]
+> **Production Failure Vector: Hash Mutation**  
+> Mutating an object after inserting it as a key into a `HashMap` alters its hash code, corrupting internal bucket lookup and causing silent data loss.
+
 **Context**: A trading system uses a `Position` object as a HashMap key to track P&L per position. After a market update, positions are "lost."
 
 ```java
@@ -1639,6 +1766,10 @@ record Position(String symbol, int quantity) {}
 ---
 
 ### Debugging Scenario 2 — Builder Thread Safety
+
+> [!WARNING]
+> **Concurrency Trap: Non-Atomic Builder Instantiation**  
+> Builders are inherently mutable during accumulation. Sharing a builder instance across multiple threads without synchronization results in race conditions and half-constructed domain entities.
 
 **Context**: A shared `Transaction.Builder` is used across multiple threads for performance (avoid creating new builders). Transactions end up with mixed fields.
 
@@ -1685,7 +1816,7 @@ If Builder creation cost is a concern, use an immutable prototype pattern or `Th
 
 ### 1. Core Value Objects (Immutable Foundation)
 
-```
+```text
 Money(amount: BigDecimal, currency: Currency)  — immutable
 InstrumentId(value: String)                     — immutable wrapper
 Quantity(value: BigDecimal)                     — immutable, handles fractional shares
@@ -1712,9 +1843,30 @@ class Position {
 }
 ```
 
+```mermaid
+flowchart LR
+    MarketFeed["Market Data Feed
+(Tick price updates)"] --> Ingest["MarketDataService
+(Thread-safe updates)"]
+    TradeFeed["Trade Execution Feed
+(Filled orders)"] --> Execution["PositionManager
+(Double-entry ledger)"]
+    
+    Ingest --> PositionMap["ConcurrentHashMap&lt;PositionKey, Position&gt;"]
+    Execution --> PositionMap
+    
+    PositionMap --> PnLEngine["P&L Calculation Engine
+(Unrealized & Realized P&L)"]
+    PnLEngine --> RiskView["Risk & Audit Dashboard"]
+
+    style PositionMap fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
+    style PnLEngine fill:#fff3e0,stroke:#e65100,stroke-width:2px;
+```
+
+
 ### 3. Concurrent Data Structure Choice
 
-```
+```text
 Portfolio → ConcurrentHashMap<PositionKey, Position>
 
 WHY ConcurrentHashMap:
@@ -1795,6 +1947,12 @@ class MarketUpdatePool {
 
 ---
 
-*End of Chapter 2 — OOP Design at Scale*
+## Chapter Navigation
+
+| [← Part 1: JVM Foundations](Part1_Chapter1_JVM_Foundations.md) | [Master Index (README)](README.md) | [Part 3: Collections Internals →](Part3_Chapter3_Collections_Internals.md) |
+|:---:|:---:|:---:|
+| ⚙️ **JVM Memory & Bytecode** | 📚 **Curriculum Portal** | ⚡ **Nanosecond Collections** |
 
 ---
+
+*Part of: True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer*

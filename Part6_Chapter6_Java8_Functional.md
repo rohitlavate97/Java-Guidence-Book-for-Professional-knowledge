@@ -1,10 +1,54 @@
-# PART 6 — Java 8 & Functional Programming (From Syntax to Internals)
+# Part 6: Java 8 & Functional Programming (From Syntax to Internals)
+
+> **Chapter 6: Lambda, Streams, and Functional Design**  
+> *True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer*
+
+[![Java 8+](https://img.shields.io/badge/Java-8%20to%2021+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](#)
+[![Focus](https://img.shields.io/badge/Focus-invokedynamic%20%26%20Stream%20Pipelines-darkblue?style=for-the-badge)](#)
+[![Level](https://img.shields.io/badge/Level-Senior%20to%20Staff-red?style=for-the-badge)](#)
+
+> *"Lambdas and Streams are not syntactic sugar. They are a different way of thinking about data transformation — one that the JVM can optimize in ways loops cannot."*
 
 ---
 
-# Chapter 6: Lambda, Streams, and Functional Design
+## Navigation
+[← Previous: Part 5 — Concurrency & Parallelism](Part5_Chapter5_Concurrency.md) | [📚 Master Index](README.md) | [Next: Part 7 — JVM Performance & Profiling →](Part7_Chapter7_JVM_Performance.md)
 
-> *"Lambdas and Streams are not syntactic sugar. They are a different way of thinking about data transformation — one that the JVM can optimize in ways loops cannot."*
+---
+
+## Table of Contents
+- [6.1 Lambda Internals — invokedynamic](#61-lambda-internals--invokedynamic)
+  - [Why Not Anonymous Inner Classes?](#why-not-anonymous-inner-classes)
+- [6.2 Functional Interfaces](#62-functional-interfaces)
+  - [Writing Your Own Functional Interface](#writing-your-own-functional-interface)
+- [6.3 Stream Internals — Lazy Evaluation Pipeline](#63-stream-internals--lazy-evaluation-pipeline)
+  - [Source-Level Stream Walkthrough](#source-level-stream-walkthrough)
+  - [Stateless vs Stateful Operations](#stateless-vs-stateful-operations)
+- [6.4 Stream Operations Reference](#64-stream-operations-reference)
+- [6.5 Collectors Deep Dive](#65-collectors-deep-dive)
+- [6.6 Optional — Correct Usage](#66-optional--correct-usage)
+- [6.7 Method References](#67-method-references)
+- [6.8 Parallel Streams — Danger Zone](#68-parallel-streams--danger-zone)
+- [6.9 Performance: Loops vs Streams](#69-performance-loops-vs-streams)
+- [6.10 Real-World Functional Patterns](#610-real-world-functional-patterns)
+  - [Event Processing Pipeline](#event-processing-pipeline)
+  - [DSA with Streams](#dsa-with-streams)
+- [6.11 Staff Engineer Perspective](#611-staff-engineer-perspective)
+  - [When Streams Hurt Readability (Use Loops Instead)](#when-streams-hurt-readability-use-loops-instead)
+  - [Functional Composition Patterns](#functional-composition-patterns)
+- [6.12 MCQ Questions](#612-mcq-questions)
+- [6.13 Coding Exercises](#613-coding-exercises)
+  - [Exercise 1 — Stream-Based Report Generator](#exercise-1--stream-based-report-generator)
+  - [Exercise 2 — Functional Validator Chain](#exercise-2--functional-validator-chain)
+  - [Exercise 3 — Frequency Analysis with Primitive Streams](#exercise-3--frequency-analysis-with-primitive-streams)
+- [6.14 Debugging Scenarios](#614-debugging-scenarios)
+  - [Debugging Scenario 1 — Stream Consumed Twice](#debugging-scenario-1--stream-consumed-twice)
+  - [Debugging Scenario 2 — Parallel Stream Race Condition](#debugging-scenario-2--parallel-stream-race-condition)
+- [6.15 Architecture-Level Interview Question](#615-architecture-level-interview-question)
+  - [Architecture Overview](#architecture-overview)
+  - [Implementation Sketch](#implementation-sketch)
+  - [Key Design Decisions](#key-design-decisions)
+- [Chapter Navigation](#chapter-navigation)
 
 ---
 
@@ -34,6 +78,24 @@ javap -c -verbose MyClass.class:
 // The spun class is cached — second invocation reuses it
 // Benefit over anonymous class: JVM can optimize at runtime via MethodHandles
 ```
+
+```mermaid
+flowchart LR
+    CallSite["invokedynamic Instruction
+(Emitted by javac in bytecode)"] --> BSM["Bootstrap Method (BSM)
+LambdaMetafactory.metafactory()"]
+    BSM --> InnerSpin["Runtime Class Spin
+Generates lightweight SAM implementation"]
+    InnerSpin --> MethodHandle["MethodHandle Link
+Points directly to generated static method"]
+    MethodHandle --> Exec["Subsequent Invocations
+Direct JIT call via CallSite (Zero overhead)"]
+
+    style CallSite fill:#e8eaf6,stroke:#3f51b5,stroke-width:2px;
+    style BSM fill:#fff8e1,stroke:#ffa000,stroke-width:2px;
+    style Exec fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
+```
+
 
 ### Why Not Anonymous Inner Classes?
 
@@ -136,7 +198,7 @@ PaymentValidator<Payment> validator =
 
 ## 6.3 Stream Internals — Lazy Evaluation Pipeline
 
-```
+```text
 Stream pipeline architecture:
 
                  SOURCE
@@ -350,6 +412,10 @@ Collector<Order, BigDecimal[], BigDecimal> averageAmount = Collector.of(
 
 ## 6.6 Optional — Correct Usage
 
+> [!IMPORTANT]
+> **Optional Design Intention**  
+> `Optional` was designed exclusively as a method **return type** to explicitly communicate the absence of a value. Never use `Optional` as a method parameter, never store it in class fields (it does not implement `Serializable`), and never wrap collections in `Optional` (return empty collections instead).
+
 ```java
 // Optional is for RETURN TYPES only — it is a way to express "may or may not return a value"
 // NOT for method parameters, NOT for field types, NOT for collections
@@ -434,6 +500,20 @@ Function<Integer, ArrayList<Order>> sizedListFactory = ArrayList::new;
 ---
 
 ## 6.8 Parallel Streams — Danger Zone
+
+```mermaid
+flowchart TB
+    subgraph CommonPool["ForkJoinPool.commonPool() (Shared JVM Wide)"]
+        w1["Worker 1 (Stalled by HTTP I/O)"]
+        w2["Worker 2 (Stalled by DB Query)"]
+        w3["Worker 3 (Stalled by Socket Read)"]
+    end
+    CriticalTask["Parallel Stream Task (CPU bound)"] -.->|"BLOCKED! No available threads in common pool"| CommonPool
+    
+    style CommonPool fill:#ffebee,stroke:#c62828,stroke-width:2px;
+    style CriticalTask fill:#fff3e0,stroke:#e65100,stroke-width:2px;
+```
+
 
 ```java
 // Parallel streams use ForkJoinPool.commonPool() — shared global resource
@@ -936,6 +1016,10 @@ public List<Map.Entry<Character, Long>> top10(List<String> words) {
 
 ### Debugging Scenario 1 — Stream Consumed Twice
 
+> [!WARNING]
+> **Single-Use Stream Invariant**  
+> A Java `Stream` represents a one-time traversal of elements. Once a terminal operation (`collect`, `forEach`, `reduce`, `findFirst`) is invoked, the stream is closed and linked. Any subsequent terminal operation on the same stream reference throws `IllegalStateException: stream has already been operated upon or closed`.
+
 **Symptoms**: `IllegalStateException: stream has already been operated upon or closed`
 
 ```java
@@ -1005,7 +1089,25 @@ List<Order> results = orders.parallelStream()
 
 ### Architecture Overview
 
+```mermaid
+flowchart LR
+    Kafka["Kafka Consumer
+(Unbounded Event Stream)"] --> Route["Router & Filter
+(Predicate Chain)"]
+    Route --> Enrich["Parallel Enrichment
+(CompletableFuture Async IO)"]
+    Enrich --> Group["Windowed Aggregation
+(Collectors.groupingByConcurrent)"]
+    Group --> Sink["High-Throughput Sink
+(Alert / Low-Latency Storage)"]
+
+    style Kafka fill:#e8eaf6,stroke:#283593,stroke-width:2px;
+    style Group fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
+    style Sink fill:#fff3e0,stroke:#e65100,stroke-width:2px;
 ```
+
+
+```text
 Kafka Consumer → Routing → [Currency Conv | Fraud] → Aggregator → Output
 
 Thread allocation:
@@ -1082,6 +1184,12 @@ class TradingPipeline {
 
 ---
 
-*End of Chapter 6 — Java 8 & Functional Programming*
+## Chapter Navigation
+
+| [← Part 5: Concurrency & Parallelism](Part5_Chapter5_Concurrency.md) | [Master Index (README)](README.md) | [Part 7: JVM Performance & Profiling →](Part7_Chapter7_JVM_Performance.md) |
+|:---:|:---:|:---:|
+| 🧵 **Threads, Locks & JMM** | 📚 **Curriculum Portal** | 🔬 **GC Internals, JIT & Profiling** |
 
 ---
+
+*Part of: True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer*

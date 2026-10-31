@@ -1,0 +1,5 @@
+# Backup directory
+.backup_original/
+
+# macOS system files
+.DS_Store

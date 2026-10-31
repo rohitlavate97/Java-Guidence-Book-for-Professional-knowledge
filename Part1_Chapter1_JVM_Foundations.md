@@ -1,15 +1,85 @@
-# True Mastery of Core Java & Modern Java (Java 8+)
-## From Developer to Staff Engineer
+# Part 1: Java Foundations & JVM Internals
 
----
+> **Chapter 1: The JVM Universe — From Source to Execution**  
+> *True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer*
 
-# PART 1 — Java Foundations & JVM Internals
-
----
-
-# Chapter 1: The JVM Universe — From Source to Execution
+[![Java 8+](https://img.shields.io/badge/Java-8%20to%2021+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](#)
+[![Architecture](https://img.shields.io/badge/Focus-JVM%20Internals%20%26%20Memory-blue?style=for-the-badge)](#)
+[![Level](https://img.shields.io/badge/Level-Senior%20to%20Staff-red?style=for-the-badge)](#)
 
 > *"Most developers write Java. Staff Engineers understand what Java does to the machine."*
+
+---
+
+## Navigation
+**Previous:** *Beginning of Series* | **Master Index:** [README.md](README.md) | **Next:** [Part 2: OOP Design at Scale →](Part2_Chapter2_OOP_Design_at_Scale.md)
+
+---
+
+## Table of Contents
+- [1.1 History & Evolution — Why Java Was Designed This Way](#11-history--evolution--why-java-was-designed-this-way)
+  - [The Problem Java Solved (1991–1995)](#the-problem-java-solved-19911995)
+  - [Key Design Decisions and Their Performance Consequences](#key-design-decisions-and-their-performance-consequences)
+  - [Java's Evolution Timeline (What Changed and Why)](#javas-evolution-timeline-what-changed-and-why)
+- [1.2 JDK vs JRE vs JVM — A Precise Model](#12-jdk-vs-jre-vs-jvm--a-precise-model)
+  - [Production Relevance](#production-relevance)
+- [1.3 The Compilation Process — What Really Happens](#13-the-compilation-process--what-really-happens)
+  - [What `javac` Does](#what-javac-does)
+  - [Bytecode Is Not Machine Code](#bytecode-is-not-machine-code)
+  - [JIT Compilation — The Performance Bridge](#jit-compilation--the-performance-bridge)
+- [1.4 ClassLoader Hierarchy — Deep Internals](#14-classloader-hierarchy--deep-internals)
+  - [The Three-Tier Hierarchy (Pre-Java 9)](#the-three-tier-hierarchy-pre-java-9)
+  - [Parent Delegation Model](#parent-delegation-model)
+  - [The ClassCastException Across ClassLoaders](#the-classcastexception-across-classloaders)
+  - [Custom ClassLoader Use Cases (Production)](#custom-classloader-use-cases-production)
+- [1.5 JVM Runtime Data Areas — Memory Architecture](#15-jvm-runtime-data-areas--memory-architecture)
+  - [The Stack — Per-Thread Memory](#the-stack--per-thread-memory)
+  - [Stack vs Heap Performance Implications](#stack-vs-heap-performance-implications)
+  - [The Heap — Object Allocation Space](#the-heap--object-allocation-space)
+  - [Metaspace — Replacing PermGen](#metaspace--replacing-permgen)
+- [1.6 Object Memory Layout — The True Cost of Objects](#16-object-memory-layout--the-true-cost-of-objects)
+  - [Object Header Structure (64-bit JVM, Compressed OOPs)](#object-header-structure-64-bit-jvm-compressed-oops)
+  - [Approximate Object Size Calculation](#approximate-object-size-calculation)
+  - [Primitive vs Object Overhead — Real Impact](#primitive-vs-object-overhead--real-impact)
+- [1.7 String Pool Internals — The Most Misunderstood Topic](#17-string-pool-internals--the-most-misunderstood-topic)
+  - [How Strings Are Stored](#how-strings-are-stored)
+  - [String Identity vs Equality](#string-identity-vs-equality)
+  - [String Immutability — Design and Security](#string-immutability--design-and-security)
+  - [Java 9 Compact Strings (Performance Win)](#java-9-compact-strings-performance-win)
+  - [String Concatenation Internals](#string-concatenation-internals)
+- [1.8 equals() and hashCode() Contract — Production Impact](#18-equals-and-hashcode-contract--production-impact)
+  - [The Contract](#the-contract)
+  - [What Happens When You Violate the Contract](#what-happens-when-you-violate-the-contract)
+  - [HashMap Internal Lookup Process](#hashmap-internal-lookup-process)
+  - [Correct and Production-Quality Implementation](#correct-and-production-quality-implementation)
+  - [Java 14+ Records — Correct by Construction](#java-14-records--correct-by-construction)
+  - [Hash Collision — Performance Degradation](#hash-collision--performance-degradation)
+- [1.9 DSA Integration — Big-O, Arrays, and Strings](#19-dsa-integration--big-o-arrays-and-strings)
+  - [Big-O Fundamentals — What Every Staff Engineer Knows Cold](#big-o-fundamentals--what-every-staff-engineer-knows-cold)
+  - [Array Internals — Why Arrays Are Fast](#array-internals--why-arrays-are-fast)
+  - [String Algorithm Patterns](#string-algorithm-patterns)
+- [1.10 Staff Engineer Perspective](#110-staff-engineer-perspective)
+  - [How Mid-Level Engineers Think About This Material](#how-mid-level-engineers-think-about-this-material)
+  - [How Senior Engineers Think](#how-senior-engineers-think)
+  - [How Staff Engineers Think](#how-staff-engineers-think)
+  - [Memory Cost Considerations](#memory-cost-considerations)
+  - [Performance Implications](#performance-implications)
+  - [Failure Scenarios](#failure-scenarios)
+  - [Common Real-World Bugs](#common-real-world-bugs)
+- [1.11 Chapter Summary — Key Takeaways](#111-chapter-summary--key-takeaways)
+- [1.12 MCQ Questions](#112-mcq-questions)
+- [1.13 Coding Exercises](#113-coding-exercises)
+  - [Exercise 1 — Analyze Object Memory Cost](#exercise-1--analyze-object-memory-cost)
+  - [Exercise 2 — Fix the equals/hashCode Violation](#exercise-2--fix-the-equalshashcode-violation)
+  - [Exercise 3 — Custom ClassLoader](#exercise-3--custom-classloader)
+  - [Exercise 4 — String Algorithm: Minimum Window Substring](#exercise-4--string-algorithm-minimum-window-substring)
+  - [Exercise 5 — JVM Warm-Up Benchmark](#exercise-5--jvm-warm-up-benchmark)
+- [1.14 Debugging Scenarios](#114-debugging-scenarios)
+  - [Debugging Scenario 1 — The Disappearing Transaction](#debugging-scenario-1--the-disappearing-transaction)
+  - [Debugging Scenario 2 — Metaspace Memory Leak](#debugging-scenario-2--metaspace-memory-leak)
+- [1.15 Architecture-Level Interview Question](#115-architecture-level-interview-question)
+  - [Architecture: Multi-Tenant Plugin ClassLoader Design](#architecture-multi-tenant-plugin-classloader-design)
+- [Chapter Navigation](#chapter-navigation)
 
 ---
 
@@ -43,7 +113,7 @@ Java 1.0 launched in 1995. The language borrowed heavily from C/C++ for syntax, 
 
 ### Java's Evolution Timeline (What Changed and Why)
 
-```
+```text
 Java 1.0  (1996) - Core language, AWT, applets
 Java 1.2  (1998) - Collections framework, JIT compiler introduced
 Java 1.4  (2002) - NIO, assert, regex
@@ -60,7 +130,9 @@ Java 17   (2021) - LTS. Sealed classes, strong encapsulation
 Java 21   (2023) - LTS. Virtual Threads (Project Loom), Pattern matching switch, Sequenced Collections
 ```
 
-**Staff Engineer Insight:** Most production systems run Java 11 or Java 17 LTS. Knowing what changed between versions helps you answer: *"Why does this code behave differently on Java 8 vs Java 17?"* — a common production debugging scenario.
+> [!NOTE]
+> **Staff Engineer Insight**  
+> Most production systems run Java 11 or Java 17 LTS. Knowing what changed between versions helps you answer: *"Why does this code behave differently on Java 8 vs Java 17?"* — a common production debugging scenario.
 
 ---
 
@@ -68,7 +140,26 @@ Java 21   (2023) - LTS. Virtual Threads (Project Loom), Pattern matching switch,
 
 This distinction matters for containerized deployments, minimal Docker images, and licensing decisions.
 
+```mermaid
+flowchart TD
+    subgraph JDK["JDK (Java Development Kit)"]
+        subgraph JRE["JRE (Java Runtime Environment)"]
+            subgraph JVM["JVM (Java Virtual Machine)"]
+                CL["Class Loader Subsystem"]
+                RDA["Runtime Data Areas (Heap, Stack, Metaspace)"]
+                EE["Execution Engine (Interpreter + JIT + GC)"]
+                JNI["Native Method Interface (JNI)"]
+            end
+            LIBS["Core Libraries (java.base, java.util, java.io)"]
+        end
+        TOOLS["Developer Tools (javac, javadoc, jdb, jstat, jcmd, jshell)"]
+    end
+    style JDK fill:#e1f5fe,stroke:#0288d1,stroke-width:2px;
+    style JRE fill:#e8f5e9,stroke:#388e3c,stroke-width:2px;
+    style JVM fill:#fff3e0,stroke:#f57c00,stroke-width:2px;
 ```
+
+```text
 +--------------------------------------------------------------+
 |                          JDK                                 |
 |  (Java Development Kit - for developers)                     |
@@ -109,7 +200,7 @@ This distinction matters for containerized deployments, minimal Docker images, a
 
 ## 1.3 The Compilation Process — What Really Happens
 
-```
+```text
 YourCode.java
      |
      |  javac (compiler)
@@ -149,7 +240,7 @@ public int add(int a, int b) {
 ```
 
 Bytecode (via `javap -c`):
-```
+```java
 public int add(int, int);
   Code:
      0: iload_1        // push local var 1 (a) onto operand stack
@@ -164,7 +255,7 @@ The JVM is a **stack-based** virtual machine. Operations consume from and produc
 
 The JVM uses a **tiered compilation** strategy (since Java 7):
 
-```
+```text
 Method invocation count:
   0        -> Interpreted (Tier 0)
   ~2,000   -> C1 compiled (Tier 3) - fast compile, basic optimization
@@ -197,7 +288,35 @@ The ClassLoader system is the JVM's security boundary and module boundary. Misun
 
 ### The Three-Tier Hierarchy (Pre-Java 9)
 
+```mermaid
+flowchart TD
+    Bootstrap["Bootstrap ClassLoader
+(Native C++ | java.base, core runtime)"]
+    Platform["Platform ClassLoader (formerly Extension)
+(JDK modules, non-base platform classes)"]
+    App["Application / System ClassLoader
+(Application Classpath & -cp / -jar)"]
+    Custom["Custom ClassLoaders
+(PluginLoaders, Tomcat WebAppLoader, OSGi)"]
+
+    Bootstrap -->|"Parent of"| Platform
+    Platform -->|"Parent of"| App
+    App -->|"Parent of"| Custom
+
+    Custom -.->|"1. Delegates Up"| App
+    App -.->|"2. Delegates Up"| Platform
+    Platform -.->|"3. Delegates Up"| Bootstrap
+    Bootstrap -.->|"4. If not found, resolves down"| Platform
+    Platform -.->|"5. If not found, resolves down"| App
+    App -.->|"6. If not found, resolves down"| Custom
+
+    style Bootstrap fill:#ffebee,stroke:#c62828,stroke-width:2px;
+    style Platform fill:#fff3e0,stroke:#ef6c00,stroke-width:2px;
+    style App fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
+    style Custom fill:#e1f5fe,stroke:#0277bd,stroke-width:2px;
 ```
+
+```text
 Bootstrap ClassLoader  (C++ code, built into JVM)
     |   loads: java.lang.*, java.util.*, rt.jar
     |
@@ -285,7 +404,7 @@ public class HotReloadClassLoader extends ClassLoader {
 
 This is the most critical section for performance engineering, GC tuning, and memory leak analysis.
 
-```
+```text
 +=====================================================================+
 |                        JVM Memory Layout                           |
 |                                                                     |
@@ -332,7 +451,7 @@ This is the most critical section for performance engineering, GC tuning, and me
 
 Each thread gets its own stack. Each method call creates a **stack frame**:
 
-```
+```text
 Thread Stack (default: 512KB - 1MB per thread)
 │
 ├── Frame: main()
@@ -398,7 +517,7 @@ Point createPoint() {
 
 The heap is divided into **generations** based on the generational hypothesis: *most objects die young*.
 
-```
+```text
 Young Generation (minor GC - fast, frequent):
   Eden:       New objects born here
   Survivor 0: Objects that survived 1+ minor GC
@@ -439,7 +558,7 @@ Every Java object on the heap has overhead beyond its fields. Understanding this
 
 ### Object Header Structure (64-bit JVM, Compressed OOPs)
 
-```
+```text
 +------------------+------------------+
 |   Mark Word      |  Class Pointer   |
 |   (8 bytes)      |  (4 bytes w/COOP)|
@@ -460,7 +579,7 @@ Every Java object on the heap has overhead beyond its fields. Understanding this
 
 ### Approximate Object Size Calculation
 
-```
+```text
 Minimum object size = Header + fields + padding
 
 Example: Integer object
@@ -540,7 +659,7 @@ Strings are the most common object in Java applications. Understanding the pool 
 
 ### How Strings Are Stored
 
-```
+```text
 +----------------------------------------------------+
 |                  HEAP                              |
 |                                                    |
@@ -599,7 +718,7 @@ Java 9+: `byte[]` with `coder` flag:
 - If any char needs more: 2 bytes per char (UTF-16)
 
 **Memory impact:**
-```
+```text
 "hello" (5 ASCII chars):
   Java 8:  12 (header) + 4 (array header base) + 10 (5 chars × 2) = ~40 bytes
   Java 9+: 12 (header) + 4 (array header base) + 5  (5 chars × 1) = ~32 bytes
@@ -653,7 +772,7 @@ This is one of the most critical correctness topics in Java. Violations cause si
 
 ### The Contract
 
-```
+```text
 If a.equals(b) == true, then a.hashCode() == b.hashCode() MUST be true.
 
 Contrapositive: If a.hashCode() != b.hashCode(), then a.equals(b) == false.
@@ -691,7 +810,7 @@ System.out.println(map.get(key2)); // null !!! DATA LOST
 
 ### HashMap Internal Lookup Process
 
-```
+```text
 HashMap.get(key):
   1. Compute key.hashCode()
   2. Apply hash spreading: (h = key.hashCode()) ^ (h >>> 16)
@@ -783,7 +902,7 @@ class BadKey {
 
 ### Big-O Fundamentals — What Every Staff Engineer Knows Cold
 
-```
+```text
 Notation  Growth      Example                    Practical Example
 O(1)      Constant    Array access a[i]          HashMap get (amortized)
 O(log n)  Logarithmic Binary search              TreeMap get
@@ -1461,7 +1580,7 @@ public class TransactionKey {
 
 **Diagnosis Steps:**
 
-```
+```text
 Step 1: Identify the contract violation
   - equals() uses: txnId + date + amount
   - hashCode() uses: txnId + date
@@ -1518,7 +1637,7 @@ public int hashCode() {
 **Context**: A batch processing application using Spring dynamically generates proxy classes. Memory usage grows with each batch run. Eventually: `OutOfMemoryError: Metaspace`.
 
 **Symptoms:**
-```
+```text
 GC logs show: Full GC triggered repeatedly but heap stays low
 Memory profiler: Metaspace growing from 64MB to 512MB+ over time
 Thread dump: no unusual thread count
@@ -1588,7 +1707,38 @@ public void processBatch() {
 
 ### Architecture: Multi-Tenant Plugin ClassLoader Design
 
+```mermaid
+flowchart TD
+    Bootstrap["Bootstrap ClassLoader (JDK core)"]
+    Platform["Platform ClassLoader (Platform core)"]
+    PlatformCode["Shared Platform Application ClassLoader
+(Shared APIs: PaymentPlugin, TransactionEvent)"]
+    
+    TenantA["Tenant-A ClassLoader
+(Isolated URLClassLoader)
+loads: tenant-a.jar"]
+    TenantB["Tenant-B ClassLoader
+(Isolated URLClassLoader)
+loads: tenant-b.jar"]
+    TenantC["Tenant-C ClassLoader
+(Isolated URLClassLoader)
+loads: tenant-c.jar"]
+    
+    Bootstrap --> Platform
+    Platform --> PlatformCode
+    PlatformCode --> TenantA
+    PlatformCode --> TenantB
+    PlatformCode --> TenantC
+
+    style Bootstrap fill:#efebe9,stroke:#4e342e;
+    style Platform fill:#eceff1,stroke:#37474f;
+    style PlatformCode fill:#e8eaf6,stroke:#283593,stroke-width:2px;
+    style TenantA fill:#e0f2f1,stroke:#00695c,stroke-width:2px;
+    style TenantB fill:#e0f7fa,stroke:#00838f,stroke-width:2px;
+    style TenantC fill:#e1f5fe,stroke:#0277bd,stroke-width:2px;
 ```
+
+```text
 Bootstrap ClassLoader
     └── Platform ClassLoader
             └── Platform ClassLoader (Shared Platform Code)
@@ -1679,6 +1829,12 @@ This architecture is exactly what OSGi, Java EE/Jakarta EE containers (Tomcat, W
 
 ---
 
-*End of Chapter 1 — Java Foundations & JVM Internals*
+## Chapter Navigation
+
+| [← Master Index (README)](README.md) | [Part 2: OOP Design at Scale →](Part2_Chapter2_OOP_Design_at_Scale.md) |
+|:---:|:---:|
+| 📚 **Complete Curriculum Portal** | 🚀 **Next: FinTech Domain Modeling & SOLID** |
 
 ---
+
+*Part of: True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer*

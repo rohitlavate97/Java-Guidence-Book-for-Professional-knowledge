@@ -1,16 +1,48 @@
-# PART 10 — Production-Level Mini Projects
+# Part 10: Production-Level Mini Projects
 
----
+> **Chapter 10: Five Complete, Production-Hardened Java Projects**  
+> *True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer*
 
-# Chapter 10: Five Complete, Production-Hardened Java Projects
+[![Java 8+](https://img.shields.io/badge/Java-8%20to%2021+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](#)
+[![Focus](https://img.shields.io/badge/Focus-Production%20Systems%20%26%20Concurrency-darkblue?style=for-the-badge)](#)
+[![Level](https://img.shields.io/badge/Level-Senior%20to%20Staff-red?style=for-the-badge)](#)
 
 > *"Interview projects are not about whether the code works. They are about revealing your judgment: error handling, edge cases, thread safety, memory efficiency, testability, and scalability thinking. Code that only handles the happy path signals junior thinking. Code with explicit failure modes, bounded memory, and observable behavior signals staff engineer thinking."*
 
 ---
 
+## Navigation
+[← Previous: Part 9 — Architecture & Interview Mastery](Part9_Chapter9_Architecture_Interview.md) | [📚 Master Index](README.md) | **Next:** *End of Curriculum*
+
+---
+
+## Table of Contents
+- [PROJECT 1: Banking Transaction Engine](#project-1-banking-transaction-engine)
+  - [Banking Engine Requirements](#banking-engine-requirements)
+  - [Core Design](#core-design)
+  - [Account with Thread-Safe Balance Management](#account-with-thread-safe-balance-management)
+  - [Transaction Engine (Orchestration Layer)](#transaction-engine-orchestration-layer)
+  - [Performance Analysis](#performance-analysis)
+- [PROJECT 2: Thread-Safe In-Memory Cache](#project-2-thread-safe-in-memory-cache)
+  - [In-Memory Cache Requirements](#in-memory-cache-requirements)
+  - [Memory and Performance Analysis](#memory-and-performance-analysis)
+- [PROJECT 3: Token Bucket Rate Limiter](#project-3-token-bucket-rate-limiter)
+  - [Rate Limiter Requirements](#rate-limiter-requirements)
+  - [Failure Cases and Edge Handling](#failure-cases-and-edge-handling)
+- [PROJECT 4: Multi-Threaded Log Analyzer](#project-4-multi-threaded-log-analyzer)
+  - [Log Analyzer Requirements](#log-analyzer-requirements)
+- [PROJECT 5: Thread-Safe Stock Price Book](#project-5-thread-safe-stock-price-book)
+  - [Stock Price Book Requirements](#stock-price-book-requirements)
+  - [Concurrent Feed Processing](#concurrent-feed-processing)
+- [Chapter Summary: Production Patterns Across All 5 Projects](#chapter-summary-production-patterns-across-all-5-projects)
+- [Final Words: From Developer to Staff Engineer](#final-words-from-developer-to-staff-engineer)
+- [Chapter Navigation](#chapter-navigation)
+
+---
+
 ## PROJECT 1: Banking Transaction Engine
 
-### Requirements
+### Banking Engine Requirements
 - Process debit and credit transactions on accounts
 - Enforce balance constraints (no overdraft)
 - Support concurrent access from multiple threads per account
@@ -284,6 +316,29 @@ public record TransactionResult(
 
 ### Transaction Engine (Orchestration Layer)
 
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Client
+    participant Engine as TransactionEngine
+    participant FromAcc as FromAccount (ID: 101)
+    participant ToAcc as ToAccount (ID: 202)
+    participant Ledger as AuditLedger
+
+    Client->>Engine: transfer(txId, from: 101, to: 202, $500)
+    Engine->>Engine: Idempotency Check (processedIds)
+    Note over Engine: Lock Ordering to Prevent Deadlock:<br/>Lock smaller ID (101) first, then larger ID (202)
+    Engine->>FromAcc: acquireLock()
+    Engine->>ToAcc: acquireLock()
+    Engine->>FromAcc: debit($500)
+    Engine->>ToAcc: credit($500)
+    Engine->>Ledger: recordTransfer(txId, COMMITTED)
+    Engine->>ToAcc: releaseLock()
+    Engine->>FromAcc: releaseLock()
+    Engine-->>Client: TransferResult(SUCCESS, txId)
+```
+
+
 ```java
 public class TransactionEngine {
     private final ConcurrentHashMap<AccountId, BankAccount> accounts = new ConcurrentHashMap<>();
@@ -350,7 +405,11 @@ public class TransactionEngine {
 
 ### Performance Analysis
 
-```
+> [!IMPORTANT]
+> **Deterministic Lock Ordering to Prevent Deadlocks**  
+> In multi-account fund transfers, acquiring locks in an arbitrary order causes classic A-B / B-A deadlocks under concurrent traffic. Always sort the account IDs and acquire locks in strictly increasing order (`firstLock = idA < idB ? lockA : lockB`).
+
+```text
 Memory per account:
   BankAccount object: ~100 bytes
   processedIds (ConcurrentHashMap.KeySetView): ~50 bytes + 32 bytes/entry
@@ -382,7 +441,30 @@ Optimization opportunities:
 
 ## PROJECT 2: Thread-Safe In-Memory Cache
 
-### Requirements
+```mermaid
+flowchart LR
+    subgraph LRU["Thread-Safe In-Memory LRU Cache"]
+        Map["ConcurrentHashMap&lt;K, Node&lt;K,V&gt;&gt;
+(O(1) Key-to-Node Mapping)"]
+        subgraph DLL["Doubly Linked List (Recency Order)"]
+            Head["Head (Most Recently Used)"]
+            n1["Node A"]
+            n2["Node B"]
+            Tail["Tail (Least Recently Used)"]
+            Head <--> n1 <--> n2 <--> Tail
+        end
+    end
+    Map -.->|"Direct Pointer"| n1
+    Map -.->|"Direct Pointer"| n2
+    Evict["Evict Node on Capacity Limit"] -.-> Tail
+    
+    style Map fill:#e1f5fe,stroke:#0288d1,stroke-width:2px;
+    style DLL fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
+    style Evict fill:#ffebee,stroke:#c62828,stroke-width:2px;
+```
+
+
+### In-Memory Cache Requirements
 - Generic key-value cache
 - Configurable max size with LRU eviction
 - Optional TTL per entry
@@ -544,7 +626,7 @@ public class InMemoryCache<K, V> implements AutoCloseable {
 
 ### Memory and Performance Analysis
 
-```
+```text
 Memory per entry:
   LinkedHashMap.Entry: 32 bytes (key ref, value ref, before, after pointers)
   CacheEntry record: 40 bytes (value ref + 2 long timestamps)
@@ -573,7 +655,22 @@ LRU eviction accuracy:
 
 ## PROJECT 3: Token Bucket Rate Limiter
 
-### Requirements
+```mermaid
+flowchart TD
+    Req["Incoming Request: acquire(tokens)"] --> Time["Calculate now = System.nanoTime()"]
+    Time --> Refill["Refill: tokens += (now - lastRefill) * refillRate<br/>tokens = min(capacity, tokens)"]
+    Refill --> Check{"tokens >= requested?"}
+    Check -->|"Yes (Allowed)"| Deduct["tokens -= requested<br/>lastRefill = now"]
+    Deduct --> Allow["Return true (Forward Request)"]
+    Check -->|"No (Exceeded)"| Reject["Return false (Reject / 429 Too Many Requests)"]
+
+    style Req fill:#e1f5fe,stroke:#0288d1,stroke-width:2px;
+    style Allow fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
+    style Reject fill:#ffebee,stroke:#c62828,stroke-width:2px;
+```
+
+
+### Rate Limiter Requirements
 - Per-client rate limiting (100 req/sec per client ID)
 - Global rate limit (5000 req/sec across all clients)
 - Non-blocking: return allow/deny immediately
@@ -743,6 +840,10 @@ public class TokenBucketRateLimiter {
 
 ### Failure Cases and Edge Handling
 
+> [!WARNING]
+> **Clock Drift and Time Skew**  
+> In high-precision rate limiters, never use `System.currentTimeMillis()` for elapsed time calculations because NTP sync can adjust system wall-clock time backwards or forwards. Always use `System.nanoTime()` for monotonically increasing time intervals.
+
 ```java
 // Edge case 1: Client requests 100 tokens at once (burst)
 // Token bucket naturally handles bursts: bucket has 2x ratePerSecond as capacity
@@ -771,7 +872,36 @@ public class TokenBucketRateLimiter {
 
 ## PROJECT 4: Multi-Threaded Log Analyzer
 
-### Requirements
+```mermaid
+flowchart LR
+    File["Large 50GB Log File"] --> Splitter["File Chunk Splitter
+(Memory-Mapped RandomAccessFile)"]
+    Splitter --> Chunk1["Chunk 1 (0-10GB)"]
+    Splitter --> Chunk2["Chunk 2 (10-20GB)"]
+    Splitter --> Chunk3["Chunk 3 (20-30GB)"]
+    
+    subgraph Pool["ThreadPoolExecutor (CPU Worker Cores)"]
+        Worker1["Worker Thread 1"]
+        Worker2["Worker Thread 2"]
+        Worker3["Worker Thread 3"]
+    end
+    
+    Chunk1 --> Worker1
+    Chunk2 --> Worker2
+    Chunk3 --> Worker3
+    
+    Worker1 --> Aggregator["Thread-Safe Metrics Aggregator
+(LongAdder / ConcurrentHashMap)"]
+    Worker2 --> Aggregator
+    Worker3 --> Aggregator
+    Aggregator --> Report["Final Analytic Summary Report"]
+
+    style Pool fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
+    style Aggregator fill:#fff8e1,stroke:#ffa000,stroke-width:2px;
+```
+
+
+### Log Analyzer Requirements
 - Parse large log files (GB-scale) in parallel
 - Count errors by service and level
 - Find log entries matching a regex pattern
@@ -948,7 +1078,33 @@ public class LogAnalyzer {
 
 ## PROJECT 5: Thread-Safe Stock Price Book
 
-### Requirements
+```mermaid
+flowchart LR
+    Feed["Market Data Ticks (FIX Protocol)"] --> Matcher["PriceBook Engine (StampedLock / Optimistic Read)"]
+    
+    subgraph Book["Limit Order Book"]
+        subgraph Asks["ASKS (Sell Orders) - Ascending Order"]
+            A1["$150.05 (100 shares)"]
+            A2["$150.10 (500 shares)"]
+        end
+        Spread["Spread = Ask - Bid ($0.05)"]
+        subgraph Bids["BIDS (Buy Orders) - Descending Order"]
+            B1["$150.00 (300 shares)"]
+            B2["$149.95 (200 shares)"]
+        end
+    end
+    
+    Matcher --> Asks
+    Matcher --> Bids
+    Matcher --> Execution["Trade Execution / Fills"]
+
+    style Asks fill:#ffebee,stroke:#c62828,stroke-width:2px;
+    style Bids fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
+    style Matcher fill:#e1f5fe,stroke:#0288d1,stroke-width:2px;
+```
+
+
+### Stock Price Book Requirements
 - Maintain latest bid/ask prices per stock symbol
 - Process price updates from multiple feed threads
 - Support price queries with snapshot consistency
@@ -1217,7 +1373,12 @@ Good luck.
 
 ---
 
-*End of Chapter 10 — Production-Level Mini Projects*
+## Chapter Navigation
 
-*— True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer —*
-*Complete*
+| [← Part 9: Architecture & Interview Mastery](Part9_Chapter9_Architecture_Interview.md) | [Master Index (README)](README.md) | **Series Conclusion** |
+|:---:|:---:|:---:|
+| 🎯 **100 Staff-Level Interview Q&As** | 📚 **Curriculum Portal** | 🏁 **True Mastery Achieved** |
+
+---
+
+*Part of: True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer*

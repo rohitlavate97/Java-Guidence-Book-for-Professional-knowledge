@@ -1,14 +1,60 @@
-# PART 9 — Architecture & Interview Mastery
+# Part 9: Architecture & Interview Mastery
 
----
+> **Chapter 9: 100 Advanced Java Interview Questions With Depth Answers**  
+> *True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer*
 
-# Chapter 9: 100 Advanced Java Interview Questions With Depth Answers
+[![Java 8+](https://img.shields.io/badge/Java-8%20to%2021+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](#)
+[![Focus](https://img.shields.io/badge/Focus-Staff%20Interview%20Q%26A%20%28100%20Questions%29-gold?style=for-the-badge)](#)
+[![Level](https://img.shields.io/badge/Level-Senior%20to%20Staff-red?style=for-the-badge)](#)
 
 > *"Senior Java interviews test three things: depth of knowledge, clarity of thought, and real-world judgment. A wrong answer confidently given loses more points than an honest 'I'd investigate that further' paired with a correct framework."*
 
 ---
 
+## Navigation
+[← Previous: Part 8 — Advanced DSA Mastery](Part8_Chapter8_Advanced_DSA.md) | [📚 Master Index](README.md) | [Next: Part 10 — Production Projects →](Part10_Chapter10_Production_Projects.md)
+
+---
+
+## Table of Contents
+- [Interview Competency Domain Map](#interview-competency-domain-map)
+- [SECTION A — JVM & Core Java (Q1–Q20)](#section-a--jvm--core-java-q1q20)
+- [SECTION B — OOP, Design Patterns, SOLID (Q21–Q30)](#section-b--oop-design-patterns-solid-q21q30)
+- [SECTION C — Collections, Generics, and Concurrency (Q31–Q40)](#section-c--collections-generics-and-concurrency-q31q40)
+- [SECTION D — Java 8+, Performance, and Production (Q41–Q60)](#section-d--java-8-performance-and-production-q41q60)
+- [SECTION E — Architecture, System Design, and Edge Cases (Q61–Q100)](#section-e--architecture-system-design-and-edge-cases-q61q100)
+  - [Q71–Q100 Quick Reference (Interview Starters)](#q71q100-quick-reference-interview-starters)
+- [Chapter Navigation](#chapter-navigation)
+
+---
+
+## Interview Competency Domain Map
+
+```mermaid
+flowchart TD
+    Interview["Staff-Level Technical Interview"]
+    Interview --> SecA["<b>Section A: JVM & Core Internals (Q1–Q20)</b><br/>Memory layout, ClassLoading, JMM, Object headers"]
+    Interview --> SecB["<b>Section B: OOP, SOLID & Patterns (Q21–Q30)</b><br/>Invariants, Immutability, Composition, LSP"]
+    Interview --> SecC["<b>Section C: Collections & Concurrency (Q31–Q40)</b><br/>Generics PECS, HashMaps, Locks, Latches"]
+    Interview --> SecD["<b>Section D: Java 8+ & Performance (Q41–Q60)</b><br/>invokedynamic, GC tuning, Records, Sealed classes"]
+    Interview --> SecE["<b>Section E: Architecture & System Design (Q61–Q100)</b><br/>Distributed Systems, Sagas, Resilience, Starters"]
+
+    style Interview fill:#e1f5fe,stroke:#0288d1,stroke-width:2px;
+    style SecA fill:#f3e5f5,stroke:#7b1fa2;
+    style SecB fill:#e8f5e9,stroke:#2e7d32;
+    style SecC fill:#fff8e1,stroke:#ffa000;
+    style SecD fill:#e0f2f1,stroke:#00695c;
+    style SecE fill:#fbe9e7,stroke:#d84315;
+```
+
+---
+
 ## SECTION A — JVM & Core Java (Q1–Q20)
+
+> [!NOTE]
+> **Foundational Reading**  
+> For the complete first-principles walkthrough of these concepts, see [Part 1: JVM Foundations](Part1_Chapter1_JVM_Foundations.md).
+
 
 **Q1. What is the difference between the JVM stack and heap? What kinds of data live in each?**
 
@@ -287,7 +333,12 @@ try (ExecutorService vt = Executors.newVirtualThreadPerTaskExecutor()) {
 
 ---
 
-## SECTION B — OOP, Design Patterns, SOLID (Q21–Q40)
+## SECTION B — OOP, Design Patterns, SOLID (Q21–Q30)
+
+> [!NOTE]
+> **Foundational Reading**  
+> For enterprise-scale object-oriented modeling and failure-domain analysis, see [Part 2: OOP Design at Scale](Part2_Chapter2_OOP_Design_at_Scale.md).
+
 
 **Q21. How does the Strategy pattern differ from the Template Method pattern?**
 
@@ -525,7 +576,12 @@ try {
 
 ---
 
-## SECTION C — Collections, Generics, and Concurrency (Q31–Q60)
+## SECTION C — Collections, Generics, and Concurrency (Q31–Q40)
+
+> [!NOTE]
+> **Foundational Reading**  
+> See [Part 3: Collections Internals](Part3_Chapter3_Collections_Internals.md) for data structure internals and [Part 5: Concurrency](Part5_Chapter5_Concurrency.md) for thread synchronization mechanisms.
+
 
 **Q31. What is type erasure in Java generics and what are its practical implications?**
 
@@ -731,7 +787,12 @@ class Counter {
 
 ---
 
-## SECTION D — Java 8+, Performance, and Production (Q41–Q70)
+## SECTION D — Java 8+, Performance, and Production (Q41–Q60)
+
+> [!NOTE]
+> **Foundational Reading**  
+> See [Part 6: Java 8+ Functional Programming](Part6_Chapter6_Java8_Functional.md) and [Part 7: JVM Deep Dive & Performance](Part7_Chapter7_JVM_Performance.md) for memory and execution profiling.
+
 
 **Q41. What is the difference between `map()` and `flatMap()` for both `Stream` and `Optional`?**
 
@@ -963,6 +1024,11 @@ Safepoints are places in bytecode where thread state is fully known (JVM can pau
 
 ## SECTION E — Architecture, System Design, and Edge Cases (Q61–Q100)
 
+> [!NOTE]
+> **Foundational Reading**  
+> For architectural fault-tolerance patterns, see [Part 4: Exception Handling](Part4_Chapter4_Exception_Handling.md) and [Part 10: Production Projects](Part10_Chapter10_Production_Projects.md).
+
+
 **Q61. How would you implement a distributed rate limiter?**
 Token bucket per client in Redis with TTL. Lua script for atomic INCR + check. Local token bucket caches recent decisions (fast path). Redis only for cross-node enforcement. See Chapter 5 for full implementation.
 
@@ -995,7 +1061,7 @@ Use bounded `BlockingQueue` (e.g., `ArrayBlockingQueue`). When queue is full, pr
 
 ---
 
-**Q71–Q100 Quick Reference (Interview Starters)**
+### Q71–Q100 Quick Reference (Interview Starters)
 
 **Q71**: What is `ServiceLoader` SPI? *Discover implementations of interface at runtime from classpath/modules.*
 
@@ -1029,7 +1095,7 @@ Use bounded `BlockingQueue` (e.g., `ArrayBlockingQueue`). When queue is full, pr
 
 **Q86**: What is serialization and its security risks? *`ObjectInputStream.readObject()` can invoke constructors/methods on malicious bytecodes — Java deserialization attacks (Apache Commons Collections CVE). Fix: use JSON/XML instead, whitelist allowed classes, use `ObjectInputFilter`.*
 
-**Q87**: How do you implement retry with exponential backoff? *Track attempt count. Sleep: `baseDelay × 2^attempt` + random jitter. Cap at max delay. See Chapter 4 for implementation.*
+**Q87**: How do you implement retry with exponential backoff? *Track attempt count. Sleep: `baseDelay × 2^attempt` + random jitter. Cap at max delay. See [Part 4: Exception Handling](Part4_Chapter4_Exception_Handling.md#retry-logic-with-exponential-backoff) for full implementation.*
 
 **Q88**: What is a `ReentrantReadWriteLock.readLock()` starvation problem? *Under continuous read load, writers may starve (never get write lock). Fix: `new ReentrantReadWriteLock(true)` — fair mode alternates reader/writer preference.*
 
@@ -1055,10 +1121,16 @@ Use bounded `BlockingQueue` (e.g., `ArrayBlockingQueue`). When queue is full, pr
 
 **Q99**: What is `CompletableFuture.thenCompose()` vs `thenApply()`? *`thenApply(f)`: f returns T → stage result is T. `thenCompose(f)`: f returns `CompletableFuture<T>` → stage result is T (flattens). Use `thenCompose` when async operations chain: the next operation also is asynchronous.*
 
-**Q100**: How would you design a Java-based circuit breaker from scratch? *State machine: CLOSED → OPEN (after N failures) → HALF_OPEN (after timeout) → CLOSED (if probe success) or OPEN (if probe failure). Track failure count with `AtomicInteger`. State with `AtomicReference<State>`. Time windows with `Instant`. See Chapter 4 for full implementation.*
+**Q100**: How would you design a Java-based circuit breaker from scratch? *State machine: CLOSED → OPEN (after N failures) → HALF_OPEN (after timeout) → CLOSED (if probe success) or OPEN (if probe failure). Track failure count with `AtomicInteger`. State with `AtomicReference<State>`. Time windows with `Instant`. See [Part 4: Exception Handling](Part4_Chapter4_Exception_Handling.md#circuit-breaker-pattern) for complete state machine implementation.*
 
 ---
 
-*End of Chapter 9 — Architecture & Interview Mastery*
+## Chapter Navigation
+
+| [← Part 8: Advanced DSA Mastery](Part8_Chapter8_Advanced_DSA.md) | [Master Index (README)](README.md) | [Part 10: Production Projects →](Part10_Chapter10_Production_Projects.md) |
+|:---:|:---:|:---:|
+| 🧮 **Pattern-First DSA** | 📚 **Curriculum Portal** | 🏗️ **5 Production-Hardened Projects** |
 
 ---
+
+*Part of: True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer*

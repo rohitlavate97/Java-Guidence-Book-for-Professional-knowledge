@@ -1,16 +1,82 @@
-# PART 5 — Concurrency & Parallelism (Deep Internals)
+# Part 5: Concurrency & Parallelism (Deep Internals)
 
----
+> **Chapter 5: Concurrency — Mastering Threads, Locks, and Async Systems**  
+> *True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer*
 
-# Chapter 5: Concurrency — Mastering Threads, Locks, and Async Systems
+[![Java 8+](https://img.shields.io/badge/Java-8%20to%2021+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](#)
+[![Focus](https://img.shields.io/badge/Focus-JMM%20%26%20Lock--Free%20Concurrency-darkred?style=for-the-badge)](#)
+[![Level](https://img.shields.io/badge/Level-Senior%20to%20Staff-red?style=for-the-badge)](#)
 
 > *"Concurrency bugs are the hardest to find and the most expensive to fix. They don't fail every time—they fail at 3 AM under peak load, in ways that look nothing like the root cause."*
 
 ---
 
+## Navigation
+[← Previous: Part 4 — Exception Handling](Part4_Chapter4_Exception_Handling.md) | [📚 Master Index](README.md) | [Next: Part 6 — Java 8+ Functional Programming →](Part6_Chapter6_Java8_Functional.md)
+
+---
+
+## Table of Contents
+- [5.1 Thread Lifecycle — What the JVM Does](#51-thread-lifecycle--what-the-jvm-does)
+  - [Creating Threads](#creating-threads)
+- [5.2 Java Memory Model and Happens-Before](#52-java-memory-model-and-happens-before)
+  - [The visibility Problem](#the-visibility-problem)
+  - [volatile — The Visibility Guarantee](#volatile--the-visibility-guarantee)
+  - [Happens-Before Rules (JMM)](#happens-before-rules-jmm)
+- [5.3 synchronized — Monitor Locks](#53-synchronized--monitor-locks)
+  - [Synchronization Gotchas](#synchronization-gotchas)
+- [5.4 Lock Interface — Beyond synchronized](#54-lock-interface--beyond-synchronized)
+  - [ReadWriteLock — Concurrency for Read-Heavy Workloads](#readwritelock--concurrency-for-read-heavy-workloads)
+- [5.5 Executor Framework — Production Thread Pool Design](#55-executor-framework--production-thread-pool-design)
+  - [Threading Models for Different Use Cases](#threading-models-for-different-use-cases)
+- [5.6 CompletableFuture — Async Programming](#56-completablefuture--async-programming)
+  - [CompletableFuture Pitfalls](#completablefuture-pitfalls)
+- [5.7 Producer-Consumer Pattern](#57-producer-consumer-pattern)
+- [5.8 Deadlock, Livelock, and Starvation](#58-deadlock-livelock-and-starvation)
+  - [Deadlock — The Classic](#deadlock--the-classic)
+  - [Detecting Deadlocks in Production](#detecting-deadlocks-in-production)
+  - [Race Condition — Check-Then-Act](#race-condition--check-then-act)
+  - [False Sharing — The Hidden Performance Killer](#false-sharing--the-hidden-performance-killer)
+- [5.9 Concurrent Collections](#59-concurrent-collections)
+- [5.10 Parallel Sorting](#510-parallel-sorting)
+- [5.11 ForkJoinPool Internals](#511-forkjoinpool-internals)
+- [5.12 Staff Engineer Perspective](#512-staff-engineer-perspective)
+  - [Real-World Concurrency Bugs](#real-world-concurrency-bugs)
+  - [Performance Trade-offs](#performance-trade-offs)
+- [5.13 MCQ Questions](#513-mcq-questions)
+- [5.14 Coding Exercises](#514-coding-exercises)
+  - [Exercise 1 — Thread-Safe Singleton (3 Patterns)](#exercise-1--thread-safe-singleton-3-patterns)
+  - [Exercise 2 — Concurrent Cache](#exercise-2--concurrent-cache)
+  - [Exercise 3 — Parallel Log Analyzer](#exercise-3--parallel-log-analyzer)
+- [5.15 Debugging Scenarios](#515-debugging-scenarios)
+  - [Debugging Scenario 1 — Thread Pool Starvation](#debugging-scenario-1--thread-pool-starvation)
+  - [Debugging Scenario 2 — Memory Leak from ThreadLocal](#debugging-scenario-2--memory-leak-from-threadlocal)
+- [5.16 Architecture-Level Interview Question](#516-architecture-level-interview-question)
+  - [Local (Per-Node) Token Bucket](#local-per-node-token-bucket)
+  - [Distributed Coordination](#distributed-coordination)
+  - [Data Structure Choices](#data-structure-choices)
+  - [Latency Budget: <1ms](#latency-budget-1ms)
+- [Chapter Navigation](#chapter-navigation)
+
+---
+
 ## 5.1 Thread Lifecycle — What the JVM Does
 
+```mermaid
+stateDiagram-v2
+    [*] --> NEW : Thread Instantiation
+    NEW --> RUNNABLE : thread.start()
+    RUNNABLE --> BLOCKED : Waiting for synchronized monitor lock
+    BLOCKED --> RUNNABLE : Monitor acquired
+    RUNNABLE --> WAITING : Object.wait() / Thread.join() / LockSupport.park()
+    WAITING --> RUNNABLE : Object.notify() / LockSupport.unpark()
+    RUNNABLE --> TIMED_WAITING : Thread.sleep(ms) / wait(ms) / parkNanos()
+    TIMED_WAITING --> RUNNABLE : Timer expired / notify()
+    RUNNABLE --> TERMINATED : run() completes normally or throws Exception
+    TERMINATED --> [*]
 ```
+
+```text
 Thread states (java.lang.Thread.State):
 
 NEW → Start not called
@@ -84,6 +150,31 @@ The Java Memory Model (JMM) defines when one thread's writes are **visible** to 
 
 ### The visibility Problem
 
+```mermaid
+flowchart TB
+    subgraph Cores["CPU Hardware Cores"]
+        subgraph Core1["CPU Core 1"]
+            L1_1["L1/L2 Cache"]
+            Reg1["Store Buffer"]
+        end
+        subgraph Core2["CPU Core 2"]
+            L1_2["L1/L2 Cache"]
+            Reg2["Store Buffer"]
+        end
+    end
+    subgraph RAM["Main Memory (RAM)"]
+        SharedVar["Shared Variables in Heap"]
+    end
+    Reg1 --> L1_1
+    Reg2 --> L1_2
+    L1_1 -.->|"volatile write: emits StoreLoad barrier"| RAM
+    RAM -.->|"volatile read: flushes cache & reloads"| L1_2
+    
+    style Cores fill:#fbe9e7,stroke:#d84315,stroke-width:2px;
+    style RAM fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
+```
+
+
 ```java
 // WITHOUT synchronization: broken
 class SharedFlag {
@@ -131,7 +222,7 @@ class SharedFlag {
 
 ### Happens-Before Rules (JMM)
 
-```
+```text
 A happens-before B means: Thread B is guaranteed to see all writes by Thread A that
 happened before the HB edge.
 
@@ -387,6 +478,30 @@ class OptimisticPriceService {
 
 ## 5.5 Executor Framework — Production Thread Pool Design
 
+```mermaid
+flowchart TD
+    Task["Task Submitted
+executor.execute(task)"] --> CoreCheck{"Active Threads
+< corePoolSize?"}
+    CoreCheck -->|"Yes"| CreateCore["Spawn new Core Thread
+Execute task immediately"]
+    CoreCheck -->|"No"| QueueCheck{"Is workQueue full?"}
+    QueueCheck -->|"No (Capacity available)"| Enqueue["Enqueue into workQueue
+(BlockingQueue)"]
+    QueueCheck -->|"Yes (Queue saturated)"| MaxCheck{"Active Threads
+< maximumPoolSize?"}
+    MaxCheck -->|"Yes"| CreateNonCore["Spawn Non-Core Thread
+Execute task immediately"]
+    MaxCheck -->|"No (Max threads reached)"| Reject["RejectedExecutionHandler
+(Abort / CallerRuns / Discard)"]
+
+    style Task fill:#e1f5fe,stroke:#0288d1,stroke-width:2px;
+    style CreateCore fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
+    style Enqueue fill:#fff3e0,stroke:#f57c00,stroke-width:2px;
+    style Reject fill:#ffebee,stroke:#c62828,stroke-width:2px;
+```
+
+
 ```java
 // DON'T use Executors factory methods in production (unbounded queues, no rejection policy)
 // Executors.newCachedThreadPool() → unbounded threads → OOM under load
@@ -484,6 +599,10 @@ allDone.join();  // Block until all notifications sent
 ```
 
 ### CompletableFuture Pitfalls
+
+> [!WARNING]
+> **Production Thread Exhaustion Risk**  
+> `CompletableFuture` methods without an explicit `Executor` parameter (e.g. `supplyAsync(task)`) run on the shared `ForkJoinPool.commonPool()`. If tasks perform blocking I/O (database queries, external HTTP calls), the common pool threads quickly become saturated, grinding all asynchronous processing and parallel streams across the entire JVM to a complete halt! Always pass a dedicated I/O thread pool.
 
 ```java
 // Pitfall 1: Default ForkJoinPool.commonPool() for IO
@@ -694,6 +813,10 @@ public synchronized void withdraw(BigDecimal amount) {
 
 ### False Sharing — The Hidden Performance Killer
 
+> [!NOTE]
+> **CPU Cache Line Contention (64-byte line)**  
+> When two threads on different cores update independent variables that reside on the same 64-byte CPU cache line, the hardware cache coherency protocol (MESI) constantly invalidates the cache lines across cores. Use `@jdk.internal.vm.annotation.Contended` or manual 64-byte padding to isolate contended volatile fields.
+
 ```java
 // False sharing: two threads write DIFFERENT variables that happen to share a cache line
 class FalseSharing {
@@ -820,7 +943,25 @@ class ParallelMergeSort extends RecursiveAction {
 
 ## 5.11 ForkJoinPool Internals
 
+```mermaid
+flowchart LR
+    subgraph W1["Worker Thread 1 (DeQueue)"]
+        t1["Task 1A"]
+        t2["Task 1B"]
+        t3["Task 1C"]
+    end
+    subgraph W2["Worker Thread 2 (DeQueue - Starved)"]
+        idle["Idle Worker 2"]
+    end
+    idle -.->|"Steals from TAIL of Deque"| t3
+    W1 -.->|"Pushes / Pops from HEAD (LIFO)"| t1
+    
+    style W1 fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
+    style W2 fill:#ffebee,stroke:#c62828,stroke-width:2px;
 ```
+
+
+```text
 ForkJoinPool architecture:
 
   Worker thread 1   Worker thread 2   Worker thread N
@@ -949,7 +1090,7 @@ class OrderBook {
 
 ### Performance Trade-offs
 
-```
+```text
 Synchronization cost hierarchy (approximate, varies by JVM and hardware):
   Uncontended synchronized:     15-25 ns  (biased locking, essentially free)
   Contended synchronized:       200-500 ns (OS park/unpark)
@@ -1277,7 +1418,7 @@ public class LogAnalyzer {
 
 **Context**: Application becomes unresponsive under load. All tasks in queue but no progress.
 
-```
+```text
 Thread dump analysis:
 "http-nio-8080-exec-1" BLOCKED on java.lang.Object@1234abcd
 "http-nio-8080-exec-2" BLOCKED on java.lang.Object@1234abcd
@@ -1319,6 +1460,10 @@ try (var server = HttpServer.create(new InetSocketAddress(8080), 0)) {
 ---
 
 ### Debugging Scenario 2 — Memory Leak from ThreadLocal
+
+> [!CAUTION]
+> **ThreadLocal Memory Leaks in Pooled Thread Environments**  
+> Threads in application servers (Tomcat, Netty) are pooled and never terminate. If you set a `ThreadLocal` value and do not explicitly invoke `threadLocal.remove()`, the object—and its ClassLoader—remains strongly referenced in the thread's `ThreadLocalMap` for the entire life of the JVM process!
 
 **Context**: Payment service memory grows 5MB per hour. Heap dump shows thousands of `UserContext` objects.
 
@@ -1447,7 +1592,7 @@ class DistributedRateLimiter {
 
 ### Latency Budget: <1ms
 
-```
+```text
 Local TokenBucket.tryConsume(): ~50 ns   (CAS + volatile reads)
 ConcurrentHashMap.get():         ~30 ns
 Redis round-trip (optional):    ~200-500 µs (skipped on every request)
@@ -1457,6 +1602,12 @@ Total hot path (with Redis):    ~500 µs (well under 1ms budget)
 
 ---
 
-*End of Chapter 5 — Concurrency & Parallelism*
+## Chapter Navigation
+
+| [← Part 4: Exception Handling](Part4_Chapter4_Exception_Handling.md) | [Master Index (README)](README.md) | [Part 6: Java 8+ Functional Programming →](Part6_Chapter6_Java8_Functional.md) |
+|:---:|:---:|:---:|
+| 🛡️ **Fault-Tolerant Systems** | 📚 **Curriculum Portal** | ⚡ **Lambdas, Streams & invokedynamic** |
 
 ---
+
+*Part of: True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer*

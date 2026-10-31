@@ -1,16 +1,87 @@
-# PART 7 — JVM Deep Dive & Performance Engineering
+# Part 7: JVM Deep Dive & Performance Engineering
 
----
+> **Chapter 7: GC Internals, JIT Compilation, and Profiling**  
+> *True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer*
 
-# Chapter 7: GC Internals, JIT Compilation, and Profiling
+[![Java 8+](https://img.shields.io/badge/Java-8%20to%2021+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](#)
+[![Focus](https://img.shields.io/badge/Focus-GC%20Algorithms%20%26%20JIT%20Tuning-red?style=for-the-badge)](#)
+[![Level](https://img.shields.io/badge/Level-Senior%20to%20Staff-red?style=for-the-badge)](#)
 
 > *"You cannot tune what you don't understand. Knowing that G1 pauses were 200ms is only the starting point. Knowing why — allocation rate, humongous objects, region sizing — is where performance engineering begins."*
 
 ---
 
+## Navigation
+[← Previous: Part 6 — Java 8+ Functional Programming](Part6_Chapter6_Java8_Functional.md) | [📚 Master Index](README.md) | [Next: Part 8 — Advanced DSA Mastery →](Part8_Chapter8_Advanced_DSA.md)
+
+---
+
+## Table of Contents
+- [7.1 Class Loading — Three Phases](#71-class-loading--three-phases)
+  - [ClassLoader Hierarchy Reminder](#classloader-hierarchy-reminder)
+- [7.2 Garbage Collection Fundamentals](#72-garbage-collection-fundamentals)
+  - [Heap Layout and Object Lifecycle](#heap-layout-and-object-lifecycle)
+  - [Minor GC (Young Generation Collection)](#minor-gc-young-generation-collection)
+  - [Major GC / Full GC](#major-gc--full-gc)
+- [7.3 GC Algorithms](#73-gc-algorithms)
+  - [Serial GC (-XX:+UseSerialGC)](#serial-gc--xxuseserialgc)
+  - [Parallel GC (-XX:+UseParallelGC, default Java 8)](#parallel-gc--xxuseparallelgc-default-java-8)
+  - [G1 GC (-XX:+UseG1GC, default Java 9+)](#g1-gc--xxuseg1gc-default-java-9)
+  - [ZGC (-XX:+UseZGC, Java 15+ production-ready)](#zgc--xxusezgc-java-15-production-ready)
+  - [Shenandoah (-XX:+UseShenandoahGC)](#shenandoah--xxuseshenandoahgc)
+  - [GC Comparison Table](#gc-comparison-table)
+- [7.4 GC Tuning Flags Reference](#74-gc-tuning-flags-reference)
+- [7.5 JIT Compilation — Tiered Compilation](#75-jit-compilation--tiered-compilation)
+- [7.6 Memory Leak Patterns](#76-memory-leak-patterns)
+- [7.7 Profiling Tools](#77-profiling-tools)
+  - [JFR (Java Flight Recorder)](#jfr-java-flight-recorder)
+  - [async-profiler](#async-profiler)
+  - [jstat — Live GC Statistics](#jstat--live-gc-statistics)
+- [7.8 Production Troubleshooting Case Study](#78-production-troubleshooting-case-study)
+  - [Scenario: Payment Service Latency Spikes Every ~2 Minutes](#scenario-payment-service-latency-spikes-every-2-minutes)
+- [7.9 MCQ Questions](#79-mcq-questions)
+- [7.10 Coding Exercises](#710-coding-exercises)
+  - [Exercise 1 — Memory Leak Detection (Heap Dump Analysis)](#exercise-1--memory-leak-detection-heap-dump-analysis)
+  - [Exercise 2 — GC Pause Simulation and Measurement](#exercise-2--gc-pause-simulation-and-measurement)
+- [7.11 Debugging Scenarios](#711-debugging-scenarios)
+  - [Debugging Scenario 1 — Metaspace OOM](#debugging-scenario-1--metaspace-oom)
+  - [Debugging Scenario 2 — CPU Spike from JIT Deoptimization](#debugging-scenario-2--cpu-spike-from-jit-deoptimization)
+- [7.12 Architecture-Level Interview Question](#712-architecture-level-interview-question)
+  - [Diagnostic Steps](#diagnostic-steps)
+  - [Response Strategy (Layered)](#response-strategy-layered)
+- [Chapter Navigation](#chapter-navigation)
+
+---
+
 ## 7.1 Class Loading — Three Phases
 
+```mermaid
+flowchart LR
+    subgraph Loading["1. Loading"]
+        L1["Read .class byte stream
+Create java.lang.Class in Metaspace"]
+    end
+    subgraph Linking["2. Linking"]
+        V["Verification
+Type safety, stack invariants"]
+        P["Preparation
+Allocate static fields (defaults)"]
+        R["Resolution
+Symbolic -> direct addresses"]
+        V --> P --> R
+    end
+    subgraph Initialization["3. Initialization"]
+        I1["Execute &lt;clinit&gt;
+Run static initializers & assignments"]
+    end
+    Loading --> Linking --> Initialization
+    
+    style Loading fill:#e1f5fe,stroke:#0288d1,stroke-width:2px;
+    style Linking fill:#fff8e1,stroke:#ffa000,stroke-width:2px;
+    style Initialization fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
 ```
+
+```text
 Class lifecycle inside the JVM:
 
 LOADING
@@ -41,7 +112,7 @@ Active use triggers initialization:
 
 ### ClassLoader Hierarchy Reminder
 
-```
+```text
 Bootstrap ClassLoader   ← loads java.*, javax.*, sun.*  (native C++ code)
      ↑
 Platform ClassLoader    ← loads javax.*, jdk.* (Java 9+)  (formerly Extension)
@@ -57,7 +128,7 @@ Custom ClassLoader      ← plugin systems, hot-reload, OSGi modules
 
 ### Heap Layout and Object Lifecycle
 
-```
+```text
 JVM Heap (default layout):
 
 ┌─────────────────────────────────────────────────────────┐
@@ -77,7 +148,7 @@ JVM Heap (default layout):
 
 ### Minor GC (Young Generation Collection)
 
-```
+```text
 Trigger: Eden is full (after TLAB allocation)
 Duration: 1-50ms (typical)
 STW (Stop-The-World): YES — all Java threads pause
@@ -97,7 +168,7 @@ Key metrics:
 
 ### Major GC / Full GC
 
-```
+```java
 Major GC: collects Old Generation
 Full GC: Major GC + Young GC + Metaspace
 
@@ -119,7 +190,7 @@ Full GC is expensive:
 
 ### Serial GC (-XX:+UseSerialGC)
 
-```
+```text
 Single-threaded, mark-sweep-compact
 Use case: small JVM processes, scripts, embedded
 NEVER use in production server applications
@@ -128,7 +199,7 @@ NEVER use in production server applications
 
 ### Parallel GC (-XX:+UseParallelGC, default Java 8)
 
-```
+```text
 Young: Multi-threaded copying
 Old: Multi-threaded mark-sweep-compact (STW)
 
@@ -140,7 +211,7 @@ Tuning flag: -XX:GCTimeRatio=99  (99% time in app, 1% GC — maximize throughput
 
 ### G1 GC (-XX:+UseG1GC, default Java 9+)
 
-```
+```java
 Heap divided into equal-sized regions (~2048 regions, 1MB-32MB each)
 Young: Eden regions + Survivor regions (still generational)
 Old: Old regions, Humongous regions (large objects >= 50% of region size)
@@ -171,7 +242,7 @@ Humongous objects:
 
 ### ZGC (-XX:+UseZGC, Java 15+ production-ready)
 
-```
+```text
 Concurrent, scalable, sub-millisecond pauses
 Heap: 8MB to 16TB
 Design goal: max pause < 1ms regardless of heap size
@@ -193,7 +264,7 @@ Java 21: Generational ZGC (default ZGC is now generational)
 
 ### Shenandoah (-XX:+UseShenandoahGC)
 
-```
+```text
 OpenJDK (not in Oracle HotSpot)
 Similar goals to ZGC: sub-millisecond pauses
 Uses Brooks forwarding pointer for concurrent compaction
@@ -214,6 +285,12 @@ Good choice for RedHat-based distributions (included in RHEL JDK)
 ---
 
 ## 7.4 GC Tuning Flags Reference
+
+> [!TIP]
+> **Production Baseline Recommendations**  
+> 1. Set `-Xms` equal to `-Xmx` to eliminate runtime heap resizing pause penalties.
+> 2. Always cap `-XX:MaxMetaspaceSize=512m` to prevent native memory exhaustion from ClassLoader leaks.
+> 3. For low-latency microservices with heaps > 16GB, evaluate ZGC (`-XX:+UseZGC`) for sub-millisecond maximum pauses.
 
 ```bash
 # Heap sizing
@@ -251,7 +328,22 @@ Good choice for RedHat-based distributions (included in RHEL JDK)
 
 ## 7.5 JIT Compilation — Tiered Compilation
 
+```mermaid
+flowchart LR
+    Tier0["Tier 0: Interpreter
+(Quick start, no compile overhead)"] -->|"Invocation counter > threshold"| Tier13["Tier 1-3: C1 (Client Compiler)
+Lightweight optimization + profiling counters"]
+    Tier13 -->|"Hot method/loop counters fire"| Tier4["Tier 4: C2 (Server Compiler)
+Aggressive inlining, loop unroll, escape analysis"]
+    Tier4 -.->|"Speculative deopt (uncommon branch taken)"| Tier0
+
+    style Tier0 fill:#eceff1,stroke:#455a64,stroke-width:2px;
+    style Tier13 fill:#fff3e0,stroke:#f57c00,stroke-width:2px;
+    style Tier4 fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
 ```
+
+
+```text
 Tiered Compilation (default since Java 8):
 
 Tier 0: Interpreter
@@ -451,6 +543,25 @@ jstat -gcutil <pid> 1000
 ---
 
 ## 7.8 Production Troubleshooting Case Study
+
+```mermaid
+flowchart TD
+    Alert["High Latency Spike Detected"] --> Step1["1. Inspect GC Logs
+(-Xlog:gc*:gc.log)"]
+    Step1 --> CheckGC{"Are GC pauses > SLA?"}
+    CheckGC -->|"Yes"| AllocRate["2. Measure Allocation Rate via JFR
+Are Eden allocations > 1GB/s?"]
+    CheckGC -->|"No"| LockCheck["2. Thread Dump Analysis
+Check lock contention & I/O blocks"]
+    AllocRate -->|"High Allocations"| Profiler["3. async-profiler -e alloc
+Find top allocating code paths"]
+    AllocRate -->|"Normal Allocations"| GenSize["3. Tune Region / Gen Sizing
+Adjust -XX:G1HeapRegionSize"]
+
+    style Alert fill:#ffebee,stroke:#c62828,stroke-width:2px;
+    style Profiler fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
+```
+
 
 ### Scenario: Payment Service Latency Spikes Every ~2 Minutes
 
@@ -757,6 +868,10 @@ class GCPauseExperiment {
 
 ### Debugging Scenario 1 — Metaspace OOM
 
+> [!CAUTION]
+> **Dynamic Proxy / Scripting Engine Leaks**  
+> Frameworks generating dynamic classes (CGLIB, Groovy, ByteBuddy) will cause `java.lang.OutOfMemoryError: Metaspace` if custom ClassLoaders remain referenced by static roots or thread pools.
+
 **Symptoms**: Service crashes with `java.lang.OutOfMemoryError: Metaspace` after running 2-3 hours.
 
 **Investigation**:
@@ -880,6 +995,12 @@ The root cause is almost always object retention (things living longer than nece
 
 ---
 
-*End of Chapter 7 — JVM Deep Dive & Performance Engineering*
+## Chapter Navigation
+
+| [← Part 6: Java 8+ Functional Programming](Part6_Chapter6_Java8_Functional.md) | [Master Index (README)](README.md) | [Part 8: Advanced DSA Mastery →](Part8_Chapter8_Advanced_DSA.md) |
+|:---:|:---:|:---:|
+| ⚡ **Lambdas, Streams & invokedynamic** | 📚 **Curriculum Portal** | 🧮 **Pattern-First DSA** |
 
 ---
+
+*Part of: True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer*

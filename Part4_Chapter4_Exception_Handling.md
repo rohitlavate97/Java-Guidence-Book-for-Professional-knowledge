@@ -1,16 +1,96 @@
-# PART 4 — Exception Handling & Defensive Systems
+# Part 4: Exception Handling & Defensive Systems
 
----
+> **Chapter 4: Exception Handling — Building Fault-Tolerant APIs**  
+> *True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer*
 
-# Chapter 4: Exception Handling — Building Fault-Tolerant APIs
+[![Java 8+](https://img.shields.io/badge/Java-8%20to%2021+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](#)
+[![Focus](https://img.shields.io/badge/Focus-Defensive%20Design%20%26%20Fault%20Tolerance-blueviolet?style=for-the-badge)](#)
+[![Level](https://img.shields.io/badge/Level-Senior%20to%20Staff-red?style=for-the-badge)](#)
 
 > *"Exceptions are not just about error messages. They are your API's contract about failure modes. Designing them poorly makes systems fragile; designing them well makes failure recovery systematic."*
 
 ---
 
+## Navigation
+[← Previous: Part 3 — Collections Internals](Part3_Chapter3_Collections_Internals.md) | [📚 Master Index](README.md) | [Next: Part 5 — Concurrency & Parallelism →](Part5_Chapter5_Concurrency.md)
+
+---
+
+## Table of Contents
+- [4.1 The Exception Hierarchy](#41-the-exception-hierarchy)
+- [4.2 Checked vs Unchecked — The Real Trade-Off](#42-checked-vs-unchecked--the-real-trade-off)
+  - [When Checked Exceptions Make Sense](#when-checked-exceptions-make-sense)
+  - [Why Modern Frameworks Use Unchecked](#why-modern-frameworks-use-unchecked)
+- [4.3 Exception Design Patterns](#43-exception-design-patterns)
+  - [Exception Wrapping — Preserving Original Cause](#exception-wrapping--preserving-original-cause)
+  - [Custom Exception Hierarchy for a Payment System](#custom-exception-hierarchy-for-a-payment-system)
+  - [Anti-Patterns](#anti-patterns)
+- [4.4 try-with-resources — The Correct Pattern](#44-try-with-resources--the-correct-pattern)
+  - [Suppressed Exceptions](#suppressed-exceptions)
+- [4.5 Designing Fault-Tolerant APIs](#45-designing-fault-tolerant-apis)
+  - [The Result Type Pattern (Avoid Exceptions for Expected Failures)](#the-result-type-pattern-avoid-exceptions-for-expected-failures)
+  - [Retry Logic with Exponential Backoff](#retry-logic-with-exponential-backoff)
+  - [Circuit Breaker Pattern](#circuit-breaker-pattern)
+- [4.6 Production Debugging Scenarios](#46-production-debugging-scenarios)
+  - [Scenario 1 — StackOverflowError in Recursive XML Parser](#scenario-1--stackoverflowerror-in-recursive-xml-parser)
+  - [Scenario 2 — Exception Information Leakage](#scenario-2--exception-information-leakage)
+- [4.7 Staff Engineer Perspective](#47-staff-engineer-perspective)
+  - [How Mid-Level Engineers Think](#how-mid-level-engineers-think)
+  - [How Senior Engineers Think](#how-senior-engineers-think)
+  - [How Staff Engineers Think](#how-staff-engineers-think)
+- [4.8 MCQ Questions](#48-mcq-questions)
+- [4.9 Coding Exercises](#49-coding-exercises)
+  - [Exercise 1 — Exception Hierarchy for a Banking System](#exercise-1--exception-hierarchy-for-a-banking-system)
+  - [Exercise 2 — Safe Resource Cleanup](#exercise-2--safe-resource-cleanup)
+  - [Exercise 3 — Implement a Resilient HTTP Client](#exercise-3--implement-a-resilient-http-client)
+- [4.10 Architecture-Level Interview Question](#410-architecture-level-interview-question)
+  - [1. Error Classification Taxonomy](#1-error-classification-taxonomy)
+  - [2. HTTP API Error Contract](#2-http-api-error-contract)
+  - [3. Kafka Error Handling](#3-kafka-error-handling)
+  - [4. Distributed Tracing](#4-distributed-tracing)
+  - [5. Circuit Breakers at Service Boundaries](#5-circuit-breakers-at-service-boundaries)
+- [Chapter Navigation](#chapter-navigation)
+
+---
+
 ## 4.1 The Exception Hierarchy
 
+```mermaid
+flowchart TD
+    Throwable["java.lang.Throwable
+(Root of all JVM throwables)"]
+    
+    Error["java.lang.Error
+(JVM-level, fatal: OOM, StackOverflow)
+DO NOT CATCH"]
+    Exception["java.lang.Exception
+(Application-level recoverable)"]
+    
+    RuntimeException["java.lang.RuntimeException
+(Unchecked: Programmer bugs, pre-conditions)"]
+    Checked["Checked Exceptions
+(Must declare in throws or catch)"]
+    
+    Throwable --> Error
+    Throwable --> Exception
+    Exception --> RuntimeException
+    Exception --> Checked
+    
+    RuntimeException --> NPE["NullPointerException"]
+    RuntimeException --> IAE["IllegalArgumentException"]
+    RuntimeException --> ISE["IllegalStateException"]
+    
+    Checked --> IO["IOException"]
+    Checked --> SQL["SQLException"]
+    Checked --> Custom["DomainCheckedException"]
+
+    style Throwable fill:#f3e5f5,stroke:#4a148c,stroke-width:2px;
+    style Error fill:#ffebee,stroke:#b71c1c,stroke-width:2px;
+    style Exception fill:#e8f5e9,stroke:#1b5e20,stroke-width:2px;
+    style RuntimeException fill:#fff3e0,stroke:#e65100,stroke-width:2px;
 ```
+
+```text
 java.lang.Throwable
     ├── java.lang.Error (JVM-level, don't catch)
     │       ├── OutOfMemoryError
@@ -186,6 +266,13 @@ public class PaymentGatewayException extends PaymentException {
 
 ### Anti-Patterns
 
+> [!CAUTION]
+> **Dangerous Anti-Patterns to Ban in Code Review**  
+> 1. **Swallowing exceptions**: `catch (Exception e) {}` — silent system corruption.
+> 2. **Catching `Throwable` or `Error`**: Prevents JVM from handling `OutOfMemoryError` or `StackOverflowError`.
+> 3. **Log and Rethrow**: Logs duplicated at every stack level without adding context.
+> 4. **Losing Root Cause**: `throw new CustomException(e.getMessage())` discards the original stack trace!
+
 ```java
 // ANTI-PATTERN 1: Catching Throwable or Exception too broadly
 try {
@@ -280,6 +367,10 @@ try (TransactionContext txn = new TransactionContext(dataSource.getConnection())
 ```
 
 ### Suppressed Exceptions
+
+> [!IMPORTANT]
+> **Preserving Secondary Failures in Closables**  
+> In `try-with-resources`, if both the `try` block and `close()` throw an exception, the `try` block exception is propagated to the caller, while the `close()` exception is attached as a **suppressed exception** (`Throwable.getSuppressed()`). Hand-rolled `finally` blocks routinely swallow the primary exception!
 
 ```java
 // What happens when both body AND close() throw?
@@ -393,6 +484,16 @@ PaymentResult result = RetryableOperation.withRetry(
 ```
 
 ### Circuit Breaker Pattern
+
+```mermaid
+stateDiagram-v2
+    [*] --> CLOSED : Normal Operations
+    CLOSED --> OPEN : Failure rate exceeds threshold (e.g. 50% over 10s)
+    OPEN --> HALF_OPEN : Reset timeout expires (e.g. 30s probe window)
+    HALF_OPEN --> CLOSED : Probe requests succeed (Health restored)
+    HALF_OPEN --> OPEN : Probe request fails (Downstream still degraded)
+```
+
 
 ```java
 public class CircuitBreaker {
@@ -843,7 +944,7 @@ public class ResilientPaymentGateway {
 
 ### 1. Error Classification Taxonomy
 
-```
+```text
 TRANSIENT:  Retry safe (network hiccup, rate limit, lock contention)
 IDEMPOTENT: Retry safe (duplicate key, duplicate transaction)
 PERMANENT:  Don't retry (invalid input, insufficient funds, account frozen)
@@ -871,9 +972,28 @@ HTTP status codes: 400 BAD_REQUEST (permanent), 422 UNPROCESSABLE (business), 42
 
 ### 3. Kafka Error Handling
 
+```mermaid
+flowchart LR
+    Event["payment.process Topic
+(Incoming Event)"] --> Processor["Payment Processor Worker"]
+    Processor --> Route{"Processing Result"}
+    
+    Route -->|"Success"| Output["payment.completed Topic"]
+    Route -->|"Transient Failure"| RetryQueue["payment.retry Topic
+(Exponential Backoff Delay)"]
+    RetryQueue -.->|"Retry Attempts <= 3"| Processor
+    Route -->|"Non-Retryable / Max Retries Exceeded"| DLQ["payment.dlq Topic
+(Dead Letter Queue + Alert)"]
+    
+    style Processor fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
+    style RetryQueue fill:#fff3e0,stroke:#f57c00,stroke-width:2px;
+    style DLQ fill:#ffebee,stroke:#c62828,stroke-width:2px;
+```
+
+
 Dead-letter queues for permanent failures; retry topics with exponential backoff for transient:
 
-```
+```text
 payment.process → [Processor] → 
   Success: payment.completed topic
   Transient failure: payment.process.retry-1 (delay 30s)
@@ -888,7 +1008,7 @@ Every cross-service call carries `X-Trace-Id` header. All errors logged with tra
 
 ### 5. Circuit Breakers at Service Boundaries
 
-```
+```text
 PaymentService → [CB: OPEN if >5 failures in 10s] → GatewayService
                  Timeout: 500ms
                  Half-open: try every 30s
@@ -899,6 +1019,12 @@ This prevents one downstream failure from cascading into full system outage.
 
 ---
 
-*End of Chapter 4 — Exception Handling & Defensive Systems*
+## Chapter Navigation
+
+| [← Part 3: Collections Internals](Part3_Chapter3_Collections_Internals.md) | [Master Index (README)](README.md) | [Part 5: Concurrency & Parallelism →](Part5_Chapter5_Concurrency.md) |
+|:---:|:---:|:---:|
+| ⚡ **Nanosecond Collections** | 📚 **Curriculum Portal** | 🧵 **Threads, Locks & JMM** |
 
 ---
+
+*Part of: True Mastery of Core Java & Modern Java (Java 8+) — From Developer to Staff Engineer*
